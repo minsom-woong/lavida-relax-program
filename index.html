@@ -20,12 +20,13 @@
   input,button,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
   button{cursor:pointer;background:none;border:0}
   ::placeholder{color:#a4abb5}
-  .page{min-width:960px;max-width:1600px;margin:0 auto;padding:0 0 60px}
-  .pad{padding:22px 26px 0}
+  .page{min-width:960px;margin:0 auto;padding:0 0 60px}
+  :root{--gx:clamp(20px,1.4vw,36px)}
+  .pad{padding:22px var(--gx) 0}
 
   /* 머리띠 */
   header{position:sticky;top:0;z-index:30;background:var(--sf);border-bottom:1px solid var(--line)}
-  .hbar{display:flex;align-items:center;gap:20px;padding:0 26px;height:56px}
+  .hbar{display:flex;align-items:center;gap:20px;padding:0 var(--gx);height:56px}
 #undoBtn{flex:none}
   .undow{position:relative;display:inline-flex;gap:4px;flex:none}
   #redoBtn{padding:0 9px} #redoBtn[hidden]{display:none}
@@ -56,7 +57,7 @@
   .srch i{width:11px;height:11px;border:1.5px solid #a4abb5;border-radius:50%;flex:none}
   .srch input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:12.5px}
   .stamp{font-size:11.5px;color:var(--fnt);white-space:nowrap}
-  .tabs{display:flex;gap:2px;padding:0 26px}
+  .tabs{display:flex;gap:2px;padding:0 var(--gx)}
   .tabs button{height:38px;padding:0 14px;font-size:13px;font-weight:600;color:var(--mut2);
     border-bottom:2px solid transparent;margin-bottom:-1px}
   .tabs button.on{color:var(--navy);font-weight:700;border-bottom-color:var(--navy)}
@@ -531,6 +532,20 @@
   .vfr .bars{display:flex;gap:8px;align-items:flex-end;height:46px}.vfr .bars div{width:46px;text-align:center}.vfr .bars i{display:block;border-radius:4px 4px 0 0;background:#86b6ef;margin:0 auto;width:26px}
   .vfr .bars div.now i{background:#184f95}.vfr .bars em{display:block;font-style:normal;font-size:10.5px;color:var(--fnt)}.vfr .bars b{font-size:11.5px;display:block}
   .vfr .tx{font-size:13.5px}.vfr .last{font-size:12.5px;color:var(--mut);text-align:right}.vfr .last i{display:block;font-style:normal;font-size:11.5px;color:#1f8a4c}.vfr .last i.no{color:var(--fnt)}
+  table.dbt{width:100%}table.dbt tr[data-a]{cursor:pointer}table.dbt tr.on td{background:#f3f6fa}table.dbt td em{font-style:normal;color:var(--mut2);font-size:12px}
+  .dbmini{display:inline-block;width:70px;height:7px;background:#eef0f3;border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden}.dbmini i{display:block;height:100%;background:#1c3557}
+  .dbred{color:#c0392b}.dbdim{color:var(--mut2)}
+  .dbk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px}.dbc{background:#f6f7f9;border-radius:10px;padding:12px 14px}
+  .dbc>span{color:var(--mut);font-size:12px}.dbc>b{display:block;font-size:22px;margin:2px 0 4px}.dbc>em{display:block;font-style:normal;color:var(--mut);font-size:11.5px;line-height:1.5}
+  .dbprog{height:8px;background:#e3e7ec;border-radius:4px;display:flex;overflow:hidden;margin-bottom:6px}.dbprog i{display:block;height:100%}.dbprog .a{background:#1c3557}.dbprog .b{background:repeating-linear-gradient(45deg,#9fb2c9,#9fb2c9 4px,#b9c8d9 4px,#b9c8d9 8px)}
+  .dbtodo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 14px}.dbtodo button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
+  .dbtodo button:hover{border-color:#1c3557}.dbtodo b{font-size:20px;color:#c0392b;margin-right:6px}.dbtodo span{font-weight:700;font-size:13px}.dbtodo em{display:block;font-style:normal;color:var(--mut2);font-size:11.5px;margin-top:2px}
+  .dbrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dbrow>.card{margin:0}.dbp{padding:12px 16px 14px;font-size:13px;line-height:1.8}.dbbig{font-size:24px;font-weight:700;color:#c0392b}.dbbig.ok{color:#1f8a4c}.dbsm{color:var(--mut2);font-size:12px}
+  .dbst{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dbst span{padding:2px 9px;border-radius:12px;font-size:12px}.dbst .ok{background:#e8f4ec;color:#1f6b3a}.dbst .half{background:#fff3df;color:#8a5a00}.dbst .stop{background:#fdeaea;color:#a23030}.dbst em{font-style:normal;color:var(--mut2);font-size:11.5px}
+  .dbtr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:10px 16px 16px}.dbtr h4{margin:0 0 6px;font-size:12.5px;color:var(--mut)}
+  .dbbars{display:flex;gap:6px;align-items:flex-end;height:96px}.dbbars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .dbbars b{font-size:11px;font-weight:600;margin-bottom:2px}.dbbars i{display:block;width:70%;background:#9fb2c9;border-radius:3px 3px 0 0}.dbbars i.now{background:#1c3557}.dbbars em{font-style:normal;font-size:11px;color:var(--mut2);margin-top:3px}
+  @media(max-width:1100px){.dbk{grid-template-columns:1fr 1fr}.dbtodo{grid-template-columns:1fr 1fr}.dbrow,.dbtr{grid-template-columns:1fr}}
   .mgbar{display:flex;gap:6px;margin:0 0 12px}.mgbar em{font-style:normal;font-size:11px;opacity:.7;margin-left:2px}
   .fccard .fcnote{margin:10px 16px 4px;background:#f6f8fb;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mut);line-height:1.6}
   .fcr{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid #f0f2f4;cursor:pointer}.fcr.on{background:#f3f6fa}.fcr>b{width:78px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -978,7 +993,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v145 · 11/23 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v147 · 12/7 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -1062,7 +1077,7 @@ const S={
   slotW:null, slotH:null, memoDay:null, folded:{},
   lostDays:1,
   trials:[], sharedAt:null, autoShare:false, openId:null, undo:null, log:null, editMemo:null, acts2:[], dataQ:"", workDays:null,
-  lessons:{}, lesRules:{}, lesPrice:null, lesYm:null, lesFrom:null, lesTo:null, lesDays:{}, lesPriceHist:{}, payCfg:null, payLocal:{}, pay:{}, workHours:{}, fcCfg:null, mgView:"fc"
+  lessons:{}, lesRules:{}, lesPrice:null, lesYm:null, lesFrom:null, lesTo:null, lesDays:{}, lesPriceHist:{}, payCfg:null, payLocal:{}, pay:{}, workHours:{}, fcCfg:null, mgView:"dash"
 };
 /* ── 저장 접기 ──
    수업 기록이 저장 용량의 3/4을 차지한다.
@@ -4135,7 +4150,7 @@ function CRITERIA_(){
     {t:"자료 순서",d:"자료가 있는 회원은 상세를 열면 옆에 자료 썸네일이 뜨고(1건이어도), 첫 번째 자료는 그 아래에 바로 열려 있고, 다른 썸네일을 누르면 그 자료로 바뀝니다(v137). 같은 썸네일을 다시 누르거나 ✕를 누르면 접힙니다. 더 크게 보려면 ‘크게’. 썸네일을 끌거나 ‘맨 앞으로’로 순서를 바꿉니다. 순서를 정해둔 회원은 새 자료가 첫 번째 바로 뒤에 들어갑니다"},
     {t:"체험 기록",d:"엑셀에 없는 체험자를 체험 탭에 적습니다. 적는 대로 저장되고(저장 버튼 없음), 서버 버전이면 다른 기기에 1~2초 뒤 보입니다. 아무것도 안 적고 닫으면 남기지 않습니다. 예전 양식의 운동·수면·식사는 옛 기록에서만 보입니다"},
     {t:"신체 그림·순위",d:"여성/남성 앞·뒤 근육 칸 그림(v124). 불편한 곳을 누르면 누른 자리 그대로 점이 찍히고(다시 누르면 지움), 그 자리 칸의 쉬운 부위 이름(약 120개, 오른쪽·왼쪽 자동)이 예상으로 붙습니다. 선 위나 테두리 바로 밖을 눌러도 점은 그 자리, 이름은 가장 가까운 칸. 부위 이름은 컴퓨터 입력 화면에서 고칠 수 있고(순위 칸의 이름 · 점 이름 누르기, 비우면 예상 이름으로), 서명 화면에서는 못 고칩니다. 번호를 다른 자리로 옮기면 새 자리 이름으로 다시 붙습니다. 성별을 바꾸면 점이 몸 폭 비율로 옮겨가고 고친 이름은 그대로입니다. v124 전에 점을 찍은 기록은 예전 그림으로 보입니다. 1~5번 버튼을 그림에 끌어다 놓으면 그 번호가 해결하고 싶은 순위가 되고, 그림 밖으로 끌어내면 빠집니다. 순위별 설명은 컴퓨터에서 적습니다. 앞모습은 그림 왼쪽이 회원의 오른쪽입니다"},
-    {t:"수업 집계 (v130)",d:"센터 프로그램의 예약 내역 엑셀(수업일·강사·회원명·수강권명·예약상태)을 끌어다 놓으면 ① 강사별 수업 수·수업료 ② 이번 달 누적 ③ 수업 메모 명단을 한 번에 채웁니다(수업목록은 따로 안 올려도 됨). 한 줄 = 수업 1개: 25분 수강권(릴렉싱·릴리즈·스페셜케어·리셋 25분)은 25·30분 한 줄이 25분 1개(50분 수업이면 두 줄), 50분 수강권(리빌딩·리셋 패키지 50분)은 50·60분 한 줄이 50분 1개. 줄 길이(45분 이상이면 50분 줄)와 수강권이 안 맞으면 ‘고칠 줄’로 따로 보여 주고, 센터 프로그램에서 고쳐 다시 올리기 전까지 금액에서 뺍니다(‘고치면 +○원’). 단가 구간은 수강권 이름의 횟수: 29회 이하 1회 단가(35,000원), 30~49회 30회 단가(25,000원), 50회 이상 50회 단가(23,000원), 리빌딩 50,000원. 스페셜케어·리셋 패키지 25분은 30회 단가, 리셋 패키지(50분)는 리빌딩. 같은 구간이어도 수강권별로 따로 보여 줍니다. 노쇼·결석·당일취소도 수업으로 셉니다. 어제까지는 ‘한 수업’, 앞날은 ‘예약’. 오늘 줄은 예약상태가 ‘예약·예약 확정’이면 예약, 출석·결석 등으로 바뀌었으면 기간별 정산에서 한 수업으로 셉니다(v138). 위 ‘이번 달’ 표와 속도 계산은 그대로 어제까지 기준. 이번 달: 어제까지 한 수업 · 마지막 수업일 하루 · 예약 포함(최소) · 지금 속도면(지금까지 수업료 ÷ 지난 수업일 × 이번 달 수업일, 평일 자동·직접 바꿈) · 지난달 같은 수업일 수까지 비교. 범위: 파일 이름의 날짜부터 바꾸고, 앞날 예약이 든 파일은 그 달 말일까지 바꿉니다(취소된 예약이 남지 않게). 강사 1명만 든 파일은 그 강사 줄만 바꿉니다. 각 샘 수업 메모 맨 위에는 자기 숫자만 보입니다. 수업료 기준이며 급여가 아닙니다. 전화번호는 끝 4자리만 저장합니다."},{t:"수업 인센티브 (v131·v139·v140)",d:"계약서 제3·4조의 인센티브만 계산합니다(기본급·기타 수당은 넣지 않음). 인센티브 = 실매출 × 등급 요율(원 미만 올림). 실매출 = 수업 집계의 수업료에서 부가세(÷1.1)와 카드수수료(%)를 뺀 값. 등급은 가매출 = (그 샘이 판 수강권 결제 합계 − 환불)에서 같은 공제를 한 값으로 정합니다: 500만 미만 F 30%/32%, 500만~ E 32/34, 800만~ D 34/36, 1,100만~ C 36/38, 1,300만~ B 38/40, 1,500만~ A 40/42 (트레이너/파트장). 등급이 오르면 실매출 전체에 새 요율. 결제 합계·환불·직급은 파트장이 달마다 넣고, 서버 설정(pay:YYYY-MM)에 저장돼 어느 기기에서나 같습니다. 강사끼리 서로 알아도 되는 값으로 정해 따로 권한 표는 쓰지 않습니다(v140). 2026년 10월까지는 급여 체계가 달라 11월부터만 계산합니다. 샘들에게 보이기를 켜면 각자 수업 메모 맨 위와 수업 집계에 자기 것만 보입니다."},{t:"월별 매출 예상 (v144)",d:"관리 탭 안(v145부터, 전에는 예측 탭 맨 위). 선생님마다 한 달 결제 합계 목표(기본 1,000만, 선생님별로 바꿀 수 있음)를 확정 + 재등록 예상 + 신규로 채울 금액으로 나눕니다. 매출 담당은 회원의 책임자이고, 회원마다 다른 선생님으로 옮길 수 있습니다(책임자는 그대로). 확정 = 그 달에 시작한 수강권 × 정가(30회대 75만·50회대 115만·리빌딩 170만·소액권은 회차×1회 단가). 앞에 정규권이 있었으면 재등록, 없으면 신규. 재등록 예상 = 예측 보드에서 그 달 칸에 있는 회원(이미 결제·이번 달 표시·멈춤 회원 제외)마다 재등록 가능성 점수 × 다음에 살 금액(지금 수강권 종류별로 실제 다음 구매의 평균). 최대 = 대상이 모두 다시 산다면(다음에 살 금액 평균). 신규로 채울 금액 = 목표 − 확정 − 재등록 예상, 신규 평균 결제(최근 180일 첫 정규권 평균)로 나눠 신규 몇 명, 체험 전환율(2주~6개월 전 체험 중 정규권 등록 비율, 8건 미만이면 33%)로 나눠 체험 몇 명. 보드는 다 쓰는 날 기준이라 미리 재등록하는 회원은 예상에 덜 잡힙니다(6~10월 검증: 끝나는 달 기준 합계가 실제보다 43% 적음)."},{t:"강사 시간표 (v142)",d:"관리 → 강사 시간표(v145부터, 전에는 오는 시간 안). 파트장만 봅니다. 강사 한 명의 월~토를 30분 칸으로 나누고, 칸 숫자 = 최근 4·8·12주 중 그 요일에 출근한 날 가운데 이 30분에 수업(출석·결석·노쇼 포함, 취소 제외)이 있던 비율입니다. 출근한 날 = 그 강사 수업이 하나라도 있던 날이라 연차·휴무는 분모에서 빠집니다. 근무 시간(요일별 출근·퇴근·하루 휴게 길이)은 파트장이 넣고 서버 설정(workHours)에 저장됩니다. 휴게는 날마다 시간이 달라서 길이만 받습니다(v143). 근무 시간 안에서 15% 미만인 칸은 빨간 점선(근무 중인데 거의 안 잡힘), 근무 밖은 빗금. 근무 시간 채움률 = 출근한 날마다 (근무 칸 − 휴게 칸) 중 수업이 있던 칸을 모두 더해 나눈 값. 하루마다 첫 수업과 마지막 수업 사이에서 가장 길게 빈 구간을 모아 보통 시작 시각(중앙값)과 평균 길이를 보여 줍니다. 강사 비교의 시간대별 막대는 칸 기준이라 휴게를 빼지 않습니다. 자주 비는/늘 차는 시간은 1시간 단위. 강사 비교는 근무 시간 안에서 오전(~12)·점심(12~14)·오후(14~18)·저녁(18~) 평균입니다."},{t:"방문 흐름 · 방문 달력 (v132)",d:"오는 시간 탭의 ‘방문 흐름’은 출석 기록만으로 누가 평소보다 덜 오는지를 달 단위로 보여 줍니다. 대상은 석 달 넘게 다녔고, 그 달 15일까지 수강권이 살아 있고, 그 전 석 달 동안 한 달 평균 2일 이상 온 회원입니다. 그 달에 한 번도 안 오면 ‘안 옴’, 평소(그 전 석 달의 한 달 평균 방문일)의 절반 이하면 ‘줄어듦’, 그 밖은 ‘평소대로’. 줄어든 회원 목록 · 달마다 막대 · 강사별 막대가 모두 이 한 가지 기준을 씁니다. 달 막대를 누르면 그 달의 명단으로 바뀝니다. 지난 달들에는 지금 휴지통에 있는 회원도 그때 다니던 회원으로 셉니다(숫자·막대·강사별). 줄어든 회원 명단에서는 휴지통 회원을 뺍니다(v135). 강사 화면에서는 자기 책임 회원만 봅니다. 회원 상세 맨 아래 ‘방문 달력’은 최근 6개월(1년까지)을 달력으로 보여 줍니다: 온 날에 색(1회차 연하게, 2회차 이상 진하게), 잡힌 예약은 테두리, 수강권 시작한 날은 검은 테두리. 백업 파일에는 이 프로그램의 자료만 담고(로그인 정보·다른 프로그램 자료 제외), 백업 되돌리기는 출석 기록과 강사까지 그대로 되돌립니다."},
+    {t:"수업 집계 (v130)",d:"센터 프로그램의 예약 내역 엑셀(수업일·강사·회원명·수강권명·예약상태)을 끌어다 놓으면 ① 강사별 수업 수·수업료 ② 이번 달 누적 ③ 수업 메모 명단을 한 번에 채웁니다(수업목록은 따로 안 올려도 됨). 한 줄 = 수업 1개: 25분 수강권(릴렉싱·릴리즈·스페셜케어·리셋 25분)은 25·30분 한 줄이 25분 1개(50분 수업이면 두 줄), 50분 수강권(리빌딩·리셋 패키지 50분)은 50·60분 한 줄이 50분 1개. 줄 길이(45분 이상이면 50분 줄)와 수강권이 안 맞으면 ‘고칠 줄’로 따로 보여 주고, 센터 프로그램에서 고쳐 다시 올리기 전까지 금액에서 뺍니다(‘고치면 +○원’). 단가 구간은 수강권 이름의 횟수: 29회 이하 1회 단가(35,000원), 30~49회 30회 단가(25,000원), 50회 이상 50회 단가(23,000원), 리빌딩 50,000원. 스페셜케어·리셋 패키지 25분은 30회 단가, 리셋 패키지(50분)는 리빌딩. 같은 구간이어도 수강권별로 따로 보여 줍니다. 노쇼·결석·당일취소도 수업으로 셉니다. 어제까지는 ‘한 수업’, 앞날은 ‘예약’. 오늘 줄은 예약상태가 ‘예약·예약 확정’이면 예약, 출석·결석 등으로 바뀌었으면 기간별 정산에서 한 수업으로 셉니다(v138). 위 ‘이번 달’ 표와 속도 계산은 그대로 어제까지 기준. 이번 달: 어제까지 한 수업 · 마지막 수업일 하루 · 예약 포함(최소) · 지금 속도면(지금까지 수업료 ÷ 지난 수업일 × 이번 달 수업일, 평일 자동·직접 바꿈) · 지난달 같은 수업일 수까지 비교. 범위: 파일 이름의 날짜부터 바꾸고, 앞날 예약이 든 파일은 그 달 말일까지 바꿉니다(취소된 예약이 남지 않게). 강사 1명만 든 파일은 그 강사 줄만 바꿉니다. 각 샘 수업 메모 맨 위에는 자기 숫자만 보입니다. 수업료 기준이며 급여가 아닙니다. 전화번호는 끝 4자리만 저장합니다."},{t:"수업 인센티브 (v131·v139·v140)",d:"계약서 제3·4조의 인센티브만 계산합니다(기본급·기타 수당은 넣지 않음). 인센티브 = 실매출 × 등급 요율(원 미만 올림). 실매출 = 수업 집계의 수업료에서 부가세(÷1.1)와 카드수수료(%)를 뺀 값. 등급은 가매출 = (그 샘이 판 수강권 결제 합계 − 환불)에서 같은 공제를 한 값으로 정합니다: 500만 미만 F 30%/32%, 500만~ E 32/34, 800만~ D 34/36, 1,100만~ C 36/38, 1,300만~ B 38/40, 1,500만~ A 40/42 (트레이너/파트장). 등급이 오르면 실매출 전체에 새 요율. 결제 합계·환불·직급은 파트장이 달마다 넣고, 서버 설정(pay:YYYY-MM)에 저장돼 어느 기기에서나 같습니다. 강사끼리 서로 알아도 되는 값으로 정해 따로 권한 표는 쓰지 않습니다(v140). 2026년 10월까지는 급여 체계가 달라 11월부터만 계산합니다. 샘들에게 보이기를 켜면 각자 수업 메모 맨 위와 수업 집계에 자기 것만 보입니다."},{t:"선생님 대시보드 (v146)",d:"관리 탭 첫 화면. 맨 위 비교 줄에 모든 선생님의 이번 달 결제 확정/목표, 재등록 예상, 수업 수, 할 일 수, 담당 회원(수강권 남은 회원) — 선생님끼리 서로 봐도 됨. 이름을 누르면 그 선생님 화면: ① 결제 합계(월별 매출 예상과 같은 계산)·수업(수업 집계)·수업 인센티브(파트장이 결제 합계를 넣고 샘들에게 보이기를 켰을 때 본인만, 파트장은 모두)·이번 달 재등록 결제 ② 할 일(책임자 기준): 재등록 얘기할 회원, 잊혀진 회원, 발길이 줄어든 회원(지난달 방문 흐름), 만료·소진위험, 지난 7일 메모 안 쓴 수업, 예약 내역 고칠 줄 — 누르면 그 화면으로 ③ 신규로 채울 금액·필요한 신규/체험 수·이번 달 체험 ④ 회원 상태 ⑤ 최근 6개월 수업 수·결제 확정·재등록 결제 건수."},{t:"월별 매출 예상 (v144)",d:"관리 탭 안(v145부터, 전에는 예측 탭 맨 위). 선생님마다 한 달 결제 합계 목표(기본 1,000만, 선생님별로 바꿀 수 있음)를 확정 + 재등록 예상 + 신규로 채울 금액으로 나눕니다. 매출 담당은 회원의 책임자이고, 회원마다 다른 선생님으로 옮길 수 있습니다(책임자는 그대로). 확정 = 그 달에 시작한 수강권 × 정가(30회대 75만·50회대 115만·리빌딩 170만·소액권은 회차×1회 단가). 앞에 정규권이 있었으면 재등록, 없으면 신규. 재등록 예상 = 예측 보드에서 그 달 칸에 있는 회원(이미 결제·이번 달 표시·멈춤 회원 제외)마다 재등록 가능성 점수 × 다음에 살 금액(지금 수강권 종류별로 실제 다음 구매의 평균). 최대 = 대상이 모두 다시 산다면(다음에 살 금액 평균). 신규로 채울 금액 = 목표 − 확정 − 재등록 예상, 신규 평균 결제(최근 180일 첫 정규권 평균)로 나눠 신규 몇 명, 체험 전환율(2주~6개월 전 체험 중 정규권 등록 비율, 8건 미만이면 33%)로 나눠 체험 몇 명. 보드는 다 쓰는 날 기준이라 미리 재등록하는 회원은 예상에 덜 잡힙니다(6~10월 검증: 끝나는 달 기준 합계가 실제보다 43% 적음)."},{t:"강사 시간표 (v142)",d:"관리 → 강사 시간표(v145부터, 전에는 오는 시간 안). 파트장만 봅니다. 강사 한 명의 월~토를 30분 칸으로 나누고, 칸 숫자 = 최근 4·8·12주 중 그 요일에 출근한 날 가운데 이 30분에 수업(출석·결석·노쇼 포함, 취소 제외)이 있던 비율입니다. 출근한 날 = 그 강사 수업이 하나라도 있던 날이라 연차·휴무는 분모에서 빠집니다. 근무 시간(요일별 출근·퇴근·하루 휴게 길이)은 파트장이 넣고 서버 설정(workHours)에 저장됩니다. 휴게는 날마다 시간이 달라서 길이만 받습니다(v143). 근무 시간 안에서 15% 미만인 칸은 빨간 점선(근무 중인데 거의 안 잡힘), 근무 밖은 빗금. 근무 시간 채움률 = 출근한 날마다 (근무 칸 − 휴게 칸) 중 수업이 있던 칸을 모두 더해 나눈 값. 하루마다 첫 수업과 마지막 수업 사이에서 가장 길게 빈 구간을 모아 보통 시작 시각(중앙값)과 평균 길이를 보여 줍니다. 강사 비교의 시간대별 막대는 칸 기준이라 휴게를 빼지 않습니다. 자주 비는/늘 차는 시간은 1시간 단위. 강사 비교는 근무 시간 안에서 오전(~12)·점심(12~14)·오후(14~18)·저녁(18~) 평균입니다."},{t:"방문 흐름 · 방문 달력 (v132)",d:"오는 시간 탭의 ‘방문 흐름’은 출석 기록만으로 누가 평소보다 덜 오는지를 달 단위로 보여 줍니다. 대상은 석 달 넘게 다녔고, 그 달 15일까지 수강권이 살아 있고, 그 전 석 달 동안 한 달 평균 2일 이상 온 회원입니다. 그 달에 한 번도 안 오면 ‘안 옴’, 평소(그 전 석 달의 한 달 평균 방문일)의 절반 이하면 ‘줄어듦’, 그 밖은 ‘평소대로’. 줄어든 회원 목록 · 달마다 막대 · 강사별 막대가 모두 이 한 가지 기준을 씁니다. 달 막대를 누르면 그 달의 명단으로 바뀝니다. 지난 달들에는 지금 휴지통에 있는 회원도 그때 다니던 회원으로 셉니다(숫자·막대·강사별). 줄어든 회원 명단에서는 휴지통 회원을 뺍니다(v135). 강사 화면에서는 자기 책임 회원만 봅니다. 회원 상세 맨 아래 ‘방문 달력’은 최근 6개월(1년까지)을 달력으로 보여 줍니다: 온 날에 색(1회차 연하게, 2회차 이상 진하게), 잡힌 예약은 테두리, 수강권 시작한 날은 검은 테두리. 백업 파일에는 이 프로그램의 자료만 담고(로그인 정보·다른 프로그램 자료 제외), 백업 되돌리기는 출석 기록과 강사까지 그대로 되돌립니다."},
     {t:"체험 상담 확인서 (v128)",d:"서명하면 A4 확인서가 만들어집니다: 머리(문서번호 T-날짜-순번)·회원 정보·01 불편한 곳과 순위(그림 + 순위별 설명 + 그 밖에 불편한 곳)·02 상담 메모·03 확인 및 동의·서명. 메모가 넘치면 다음 쪽으로 이어지고, 동의와 서명은 함께 마지막 쪽(서명은 쪽 아래)에 둡니다. 문서번호는 서명하는 순간 그날 순서대로 붙고 회원 상세 체험 상담 칸·상담 화면에 보입니다. 저장은 이미지(쪽마다 한 장)이고, PDF가 필요하면 자료 보기의 ‘인쇄·PDF’ → 인쇄 창에서 ‘PDF로 저장’. 이전에 서명한 동의서는 그대로입니다."},
     {t:"체험 기록 이름 (v127)",d:"등록된 회원(‘회원’ 표시)은 이름을 누르면 회원 상세가 열립니다 — 상세의 ‘체험 상담’ 칸에 그림·순위·상담 메모·추가 메모가 있고, ‘상담 열기’로 상담 입력 화면으로 갑니다. 상담 입력 화면 위 ‘회원 상세’로 반대로도 갑니다. 미등록 체험(연결 후보 포함)은 이름을 누르면 상담 입력 화면. 몸 그림은 앞·뒤 모두 그림 위 양쪽에 왼쪽/오른쪽이 적혀 있습니다(앞은 그림 왼쪽이 회원 오른쪽)."},
     {t:"상담 화면 (#상담, 태블릿)",d:"v125. 태블릿은 인터넷 주소 끝에 #상담 을 붙여 엽니다(홈 화면 아이콘 권장). 로그인 뒤 ‘오늘 상담’ — 오늘 만든 체험 중 서명 안 한 이름과 만든 시각만 나오고, 이름을 누르면 회원용 화면: ① 불편한 곳(그림·1~5 순위) ② 해결하고 싶은 것 ③ 상담 메모 ④ 서명(동의 체크 2개·문구·서명 칸)만 보입니다. 메뉴·체험 기록·전화번호·강사 이름·지우기 버튼은 안 보이고, 전체 프로그램으로 나갈 수 없습니다(‘목록’은 오늘 상담 목록으로만). 화면 크기에 비례해 맞춰지고(글자 = 화면 짧은 변의 약 2.3%), 세로는 한 줄, 가로는 왼쪽 그림·오른쪽 나머지 두 칸입니다. 서명하면 ‘고맙습니다’가 뜨고 6초 뒤 목록으로 돌아갑니다. 순위 설명·상담 메모·부위 이름은 컴퓨터에서만 고칩니다"},
@@ -4801,11 +4816,12 @@ function lesMineLine(){
    · 월별 매출 예상 — 모두 봄 (고치는 칸은 파트장만)
    · 수업 집계(수업 인센티브 포함) — 지금처럼
    · 강사 시간표 — 파트장만 (강사 화면에는 버튼도 없다) */
-const MG_VIEWS=[["fc","월별 매출 예상"],["les","수업 집계"],["tt","강사 시간표"]];
+const MG_VIEWS=[["dash","선생님 대시보드"],["fc","월별 매출 예상"],["les","수업 집계"],["tt","강사 시간표"]];
 function viewMgmt(){
   const views=MG_VIEWS.filter(v=>v[0]!=="tt"||ttAdmin());
   if(!views.some(v=>v[0]===S.mgView))S.mgView=views[0][0];
   let h='<div class="mgbar">'+views.map(v=>'<button class="btn sm '+(S.mgView===v[0]?'navy':'gh')+'" data-a="mgv" data-v="'+v[0]+'">'+v[1]+(v[0]==="tt"?' <em>파트장</em>':'')+'</button>').join("")+'</div>';
+  if(S.mgView==="dash")return h+'<div class="stack">'+dbHtml()+'</div>';
   if(S.mgView==="les")return h+viewLessons();
   if(S.mgView==="tt")return h+'<div class="stack"><div class="card"><div class="chead"><b>강사 시간표</b><span>강사마다 일주일 중 수업이 잡히는 시간과 비는 시간 · 파트장만 보여요</span></div>'+ttHtml()+'</div></div>';
   const f=fcHtml();
@@ -5047,6 +5063,111 @@ function payMigrate(){
   ks.forEach(k=>{ const [ym,sid]=k.split("|"); if(!ym||!sid||ym<PAY_START)return; const v=Object.assign({},L[k]||{}); ["stmt","extra","adj","memo"].forEach(x=>delete v[x]);
     if(!Object.keys(v).length)return; P[ym]=Object.assign({},P[ym]||{}); if(!P[ym][sid])P[ym][sid]=v; });
   S.pay=P; S.payLocal={};
+}
+
+/* ===================== 선생님 대시보드 (v146) =====================
+   관리 탭 첫 화면. 선생님 한 명의 이번 달 숫자와 할 일을 한 화면에 모은다.
+   · 계산은 다른 화면과 같은 함수를 쓴다(월별 매출 예상·수업 집계·방문 흐름·만료위험) — 숫자가 어긋나지 않게
+   · 선생님끼리 서로 보여도 된다(맨 위 비교 줄). 수업 인센티브만 '샘들에게 보이기' 규칙을 따른다
+   · 할 일은 책임자 기준, 매출은 매출 담당 기준 */
+const DB={sid:null};
+function dbAs(sid,fn){ const o=S.me; S.me=sid; try{ return fn(); } finally{ S.me=o; } }   /* mine() 걸러 쓰는 함수를 그 선생님 기준으로 */
+function dbOne(sid){
+  return cache("db",sid,()=>{
+    const st=byId(S.staff,sid); if(!st)return null;
+    const key=normName(st.name), today=TODAY(), cur=today.slice(0,7);
+    const own=live().filter(m=>m.staffId===sid);
+    /* 매출 */
+    const fr=(fcRows(cur).find(r=>r.id===sid))||{ren:0,nw:0,exp:0,max:0,gap:0,nn:0,tn:0,tg:fcCfg().target,list:[],sl:[]};
+    /* 수업 */
+    const M=lesMonth(cur), lb=M.by[key]||M.by[st.name]||null;
+    /* 인센티브 */
+    let pay=null; const pc=payCfg();
+    if(payGet(cur,sid)&&(payAdmin()||(pc.show&&sid===payMeId()))){ const p=payCalc(cur,sid,lb?lb.amt:0,lb?(M.elapsed?lb.est:lb.floor):0); pay=p; }
+    /* 할 일 */
+    const talk=own.filter(needTalk), forgot=own.filter(isForgotten);
+    const vfm=vfMonths(), lastYm=vfm[vfm.length-1]||null;
+    const vf=lastYm?dbAs(sid,()=>vfMonth(lastYm)):null;
+    const vfRows=vf?vf.rows.filter(r=>!r.m.trashed):[];
+    const down=vfRows.filter(r=>r.s.k!=="ok").length;
+    const rk=dbAs(sid,()=>riskData()), risk=new Set(rk.A.filter(x=>!x.m.trashed).concat(rk.B).map(x=>x.m.id)).size;
+    let memo=0; for(let i=1;i<=7;i++){ const d=D(new Date(Date.now()-i*86400000));
+      dayList(d).forEach(x=>{ const mine_=x.teacher?normName(x.teacher)===key:x.m.staffId===sid; if(mine_&&!memos(x.m).some(z=>(z.kind||z.k||"build")==="build"&&z.d===d))memo++; }); }
+    const bad=(M.ALL.bad||[]).filter(b=>normName(b.x.t)===key).length;
+    /* 신규 */
+    const trials=(S.trials||[]).filter(t=>String(t.date||"").slice(0,7)===cur&&t.staffId===sid);
+    const trialReg=trials.filter(t=>{ const m=t.memberId&&byId(S.members,t.memberId); return m&&(m.passes||[]).some(p=>{ const k=fcKind(p); return k&&k!=="small"&&String(p.start)>=t.date; }); }).length;
+    /* 회원 상태 */
+    const active=own.filter(m=>livePasses(m).length).length;
+    const vn={ok:0,half:0,stop:0}; vfRows.forEach(r=>vn[r.s.k]++);
+    const lost=(S.regs||[]).filter(r=>r.ym===cur&&r.staffId===sid&&r.kind==="lost").length;
+    const renN=fr.sl.filter(x=>x.ren).length, newN=fr.sl.filter(x=>!x.ren).length;
+    return {st,key,cur,fr,M,lb,pay,talk:talk.length,forgot:forgot.length,down,lastYm,risk,memo,bad,trials:trials.length,trialReg,own:own.length,active,vn,lost,renN,newN};
+  });
+}
+/* 최근 6개월 — 수업 수 · 결제 확정 · 재등록 건수 */
+function dbTrend(sid){
+  return cache("dbt",sid,()=>{ const st=byId(S.staff,sid), key=normName(st.name), cur=TODAY().slice(0,7), out=[];
+    for(let i=5;i>=0;i--){ const d=new Date(+cur.slice(0,4),+cur.slice(5,7)-1-i,1), ym=ymOf(d);
+      const has=!!(S.lessons||{})[ym];
+      const L=has?lesAgg(lesRowsOf(ym).filter(x=>x.d<TODAY())).list.find(o=>normName(o.name)===key):null;
+      const s=(fcSales(ym)[sid])||{ren:0,nw:0,list:[]};
+      out.push({ym,les:has?(L?L.n:0):null,pay:s.ren+s.nw,ren:s.list.filter(x=>x.ren).length}); }
+    return out; });
+}
+function dbBars(T,k,fmt){
+  const mx=Math.max(1,...T.map(t=>t[k]||0));
+  return '<div class="dbbars">'+T.map((t,i)=>'<div title="'+esc(ymLabel(t.ym))+'"><b>'+(t[k]==null?'–':fmt(t[k]))+'</b><i style="height:'+(t[k]?Math.max(3,Math.round(56*t[k]/mx)):0)+'px"'+(i===T.length-1?' class="now"':'')+'></i><em>'+esc(ymLabel(t.ym))+'</em></div>').join("")+'</div>';
+}
+function dbHtml(){
+  const list=ttStaff(); if(!list.length)return '<div class="card"><div class="empty">강사를 먼저 추가해 주세요.</div></div>';
+  if(!DB.sid||!list.some(s=>s.id===DB.sid)){ const me=payMeId&&payMeId(); DB.sid=list.some(s=>s.id===me)?me:list[0].id; }
+  const all=list.map(s=>({s,d:dbOne(s.id)})).filter(x=>x.d);
+  /* 비교 줄 */
+  let h='<div class="card dbcmp"><div class="chead"><b>선생님 대시보드</b><span>'+esc(ymLabel(TODAY().slice(0,7)))+' · 이름을 누르면 그 선생님 화면 · 숫자는 다른 화면과 같은 계산</span></div>'+
+    '<div class="tw"><table class="dbt"><thead><tr><th>선생님</th><th>결제 확정 / 목표</th><th>재등록 예상</th><th>수업</th><th>할 일</th><th>담당 회원</th></tr></thead><tbody>'+
+    all.map(({s,d})=>{ const conf=d.fr.ren+d.fr.nw, pct=d.fr.tg?Math.round(conf/d.fr.tg*100):0, todo=d.talk+d.forgot+d.down+d.risk;
+      return '<tr class="'+(s.id===DB.sid?'on':'')+'" data-a="dbsel" data-v="'+esc(s.id)+'"><td><b>'+esc(s.name)+'</b></td>'+
+        '<td><span class="dbmini"><i style="width:'+Math.min(100,pct)+'%"></i></span>'+fcMan(conf)+'만 <em>/ '+fcMan(d.fr.tg)+'만 · '+pct+'%</em></td>'+
+        '<td>'+fcMan(d.fr.exp)+'만</td><td>'+(d.lb?d.lb.n+'회':'–')+'</td><td>'+(todo?'<b class="dbred">'+todo+'</b>':'0')+'</td><td>'+d.active+'명</td></tr>'; }).join("")+'</tbody></table></div></div>';
+  const d=dbOne(DB.sid); if(!d)return h;
+  const conf=d.fr.ren+d.fr.nw, pct=d.fr.tg?Math.min(100,conf/d.fr.tg*100):0, ep=d.fr.tg?Math.min(100-pct,d.fr.exp/d.fr.tg*100):0;
+  /* ① 성적표 */
+  h+='<div class="card"><div class="chead"><b>'+esc(d.st.name)+' · '+esc(ymLabel(d.cur))+'</b><span>오늘 '+esc(fmtMD(TODAY()))+' 기준</span></div><div class="dbk">'+
+    '<div class="dbc"><span>결제 합계 (확정)</span><b>'+fcMan(conf)+'만</b><div class="dbprog"><i class="a" style="width:'+pct.toFixed(1)+'%"></i><i class="b" style="width:'+ep.toFixed(1)+'%"></i></div><em>목표 '+fcMan(d.fr.tg)+'만 · 재등록 예상 +'+fcMan(d.fr.exp)+'만</em></div>'+
+    '<div class="dbc"><span>수업</span><b>'+(d.lb?d.lb.n+'회':'–')+'</b><em>'+(d.lb?'수업료 '+fcMan(d.lb.amt)+'만'+(d.M.elapsed?' · 지금 속도면 월말 '+d.lb.estN+'회':''):'예약 내역을 올리면 보여요')+'</em></div>'+
+    '<div class="dbc"><span>수업 인센티브</span>'+(d.pay?'<b>'+fcMan(d.pay.total)+'만</b><em>'+esc(d.pay.tier.g)+'등급 '+d.pay.pct+'%'+(d.pay.up?' · 다음 등급까지 '+fcMan(Math.max(0,d.pay.up.need))+'만':'')+'</em>':'<b class="dbdim">–</b><em>파트장이 결제 합계를 넣고 공개하면 보여요</em>')+'</div>'+
+    '<div class="dbc"><span>재등록 (이번 달 결제)</span><b>'+d.renN+'명</b><em>남은 대상 '+d.fr.list.length+'명 · 신규 결제 '+d.newN+'명</em></div></div></div>';
+  /* ② 할 일 */
+  const todo=[["talk","재등록 얘기할 회원",d.talk,"대상인데 아직 '얘기함' 안 함"],["gone","잊혀진 회원",d.forgot,"21일 넘게 안 오고 연락 기록 없음"],
+    ["flow","발길이 줄어든 회원",d.down,(d.lastYm?ymLabel(d.lastYm)+" 방문 흐름 기준":"")],["risk","만료·소진위험",d.risk,"기간 안에 다 못 쓰거나 남기고 끝남"],
+    ["memo","메모 안 쓴 수업",d.memo,"지난 7일"],["bad","예약 내역 고칠 줄",d.bad,"이번 달 25분·50분이 안 맞는 줄"]].filter(x=>x[2]>0);
+  h+='<div class="card"><div class="chead"><b>할 일</b><span>책임자 기준 · 누르면 그 화면으로</span></div>'+
+    (todo.length?'<div class="dbtodo">'+todo.map(x=>'<button data-a="dbgo" data-v="'+x[0]+'"><b>'+x[2]+'</b><span>'+x[1]+'</span><em>'+esc(x[3])+'</em></button>').join("")+'</div>':'<div class="empty">지금 할 일이 없어요.</div>')+'</div>';
+  /* ③ 신규 · ④ 회원 상태 */
+  h+='<div class="dbrow"><div class="card"><div class="chead"><b>신규로 채울 것</b></div><div class="dbp">'+
+    (d.fr.tg?(d.fr.gap?'<div class="dbbig">'+fcMan(d.fr.gap)+'만</div><div>신규 약 <b>'+d.fr.nn+'명</b> · 체험 약 <b>'+d.fr.tn+'명</b>이 더 필요해요</div>':'<div class="dbbig ok">목표 채움</div>'):'<div>목표 없음</div>')+
+    '<div class="dbsm">이번 달 체험 '+d.trials+'건 · 그중 정규권 등록 '+d.trialReg+'건</div></div></div>'+
+    '<div class="card"><div class="chead"><b>내 회원 상태</b></div><div class="dbp">'+
+    '<div>담당 회원 <b>'+d.active+'명</b> <span class="dbsm">(휴지통 제외 '+d.own+'명 중 수강권 남은 회원)</span></div>'+
+    (d.lastYm?'<div class="dbst"><span class="ok">평소대로 '+d.vn.ok+'</span><span class="half">줄어듦 '+d.vn.half+'</span><span class="stop">안 옴 '+d.vn.stop+'</span><em>'+esc(ymLabel(d.lastYm))+' 방문 흐름</em></div>':'')+
+    '<div class="dbsm">이번 달 신규 결제 '+d.newN+' · 재등록 '+d.renN+' · 이탈 표시 '+d.lost+'</div></div></div></div>';
+  /* ⑤ 6개월 */
+  const T=dbTrend(DB.sid);
+  h+='<div class="card"><div class="chead"><b>최근 6개월</b><span>수업 수는 예약 내역을 올린 달부터 · 결제는 회원 목록 기준 추정</span></div><div class="dbtr">'+
+    '<div><h4>수업 수</h4>'+dbBars(T,"les",v=>v)+'</div><div><h4>결제 확정 (만 원)</h4>'+dbBars(T,"pay",v=>fcMan(v))+'</div><div><h4>재등록 결제 (건)</h4>'+dbBars(T,"ren",v=>v)+'</div></div></div>';
+  return h;
+}
+function dbAction(a,v){
+  if(a==="dbsel"){ DB.sid=v; render(); return true; }
+  if(a==="dbgo"){
+    if(v==="talk"||v==="memo"){ S.tab="today"; S.viewDay=null; }
+    else if(v==="gone"){ S.tab="members"; S.mFilter="gone"; }
+    else if(v==="risk"){ S.tab="members"; S.mFilter="expire"; }
+    else if(v==="flow"){ S.tab="slot"; S.slotView="flow"; }
+    else if(v==="bad"){ S.tab="mgmt"; S.mgView="les"; }
+    render(); try{ window.scrollTo(0,0); }catch(e){} return true; }
+  return false;
 }
 
 /* ===================== 월별 매출 예상 (v144) =====================
@@ -6117,7 +6238,7 @@ const UNDO_MAX=15;
 /* 되돌릴 필요 없는 동작 — 보기만 바꾸는 것들 */
 const NO_UNDO=["me","tab","settab","open","close","closepop","filter","filter2","more","stat",
   "logclose","dnav","dpick","exportmembers","exportstaff","exportregs","backup","migexport","share",
-  "restorepick","pick","canceledit","startedit","startnameedit","memoedit","savememoedit","nameedit","undo","redo","clearlog","fold","foldall","rpf","rpsort","rpg","critall","mgv","fcym","fcsel","ttsel","ttwk","vfview","vfym","vfyear","payym"];
+  "restorepick","pick","canceledit","startedit","startnameedit","memoedit","savememoedit","nameedit","undo","redo","clearlog","fold","foldall","rpf","rpsort","rpg","critall","mgv","fcym","fcsel","dbsel","dbgo","ttsel","ttwk","vfview","vfym","vfyear","payym"];
 function snapshot(){
   const pk=packAtt(S.members);
   return JSON.stringify({tnames:pk.tnames,members:pk.members,staff:S.staff,regs:S.regs,trials:S.trials});
@@ -6171,7 +6292,7 @@ const UNDO_NAME={memo:"메모 남기기",delmemo:"메모 지우기",mark:"컨택
   restorego:"백업 되돌리기",undorestore:"직전 상태로 되살리기",setbox:"컴퓨터 이름",rebox:"컴퓨터 이름",
   unlock:"잠금 풀기",autoshare:"자동 내보내기"};
 
-const RO_OK=["me","tab","settab","open","close","filter","filter2","more","closepop","stat","logclose","dnav","dpick","exportmembers","exportstaff","exportregs","fold","foldall","rpf","rpsort","rpg","critall","mgv","fcym","fcsel"];
+const RO_OK=["me","tab","settab","open","close","filter","filter2","more","closepop","stat","logclose","dnav","dpick","exportmembers","exportstaff","exportregs","fold","foldall","rpf","rpsort","rpg","critall","mgv","fcym","fcsel","dbsel","dbgo"];
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]"); if(!t)return;
   const a=t.dataset.a, v=t.dataset.v;
@@ -6183,6 +6304,7 @@ document.addEventListener("click",e=>{
   if(a.indexOf("vf")===0&&vfAction(a,v,t))return;
   if(a.indexOf("tt")===0&&ttAction(a,v,t))return;
   if(a.indexOf("fc")===0&&fcAction(a,v,t))return;
+  if(a.indexOf("db")===0&&dbAction(a,v,t))return;
   if(a==="mgv"){ S.mgView=v; render(); try{ window.scrollTo(0,0); }catch(e){} return; }
   if(S.ro&&RO_OK.indexOf(a)<0){ toast("보기 전용이에요."); return; }
   if(a==="undo"){ doUndo(); return; }
