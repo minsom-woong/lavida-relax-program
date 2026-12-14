@@ -993,7 +993,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v147 · 12/7 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v149 · 12/11 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -8528,8 +8528,19 @@ const SYC={
   trials:{key:r=>r.id, cols:["id","name","phone","day","staff_id","member_id","data","sign"],
     rows(){ const ms=new Set((S.members||[]).map(m=>m.id)), st=new Set(Object.keys(SYNC.RC.staff||{}).concat((S.staff||[]).map(s=>s.id)));
       return (S.trials||[]).map(t=>{ const {id,sign,...rest}=t;
-        return {id,name:t.name||null,phone:t.phone||null,day:syIsD(t.date),staff_id:st.has(t.staffId)?t.staffId:null,member_id:ms.has(t.memberId)?t.memberId:null,
-          data:rest,sign:sign||null}; }); }},
+        const row={id,name:t.name||null,phone:t.phone||null,day:syIsD(t.date),staff_id:st.has(t.staffId)?t.staffId:null,member_id:ms.has(t.memberId)?t.memberId:null,
+          data:rest,sign:sign||null};
+        /* v149: 서버에서 이미 서명된 체험은 서버가 내용 변경을 막는다(추가 메모·문진만 허용).
+           → 내용·서명은 서버 것을 그대로 두고, 회원 연결·담당(칸)과 추가 메모·문진만 보낸다.
+           (전에는 회원 자동 연결이 내용 칸을 바꿔서 서버가 거절 → 체험 저장 전체가 막혔다) */
+        const sv=SYNC.RC.trials&&SYNC.RC.trials[id], s=sv&&sv.r;
+        if(s&&s.sign){
+          const d=Object.assign({},syClone(s.data)||{});
+          if(rest.adds!==undefined)d.adds=rest.adds;
+          if(rest.q!==undefined)d.q=rest.q;
+          Object.assign(row,{data:d,name:s.name,phone:s.phone,day:s.day,sign:s.sign});
+        }
+        return row; }); }},
   settings:{key:r=>r.key, cols:["key","value"],
     rows(){ const out=SY_SETTINGS.filter(k=>S[k]!==undefined&&S[k]!==null).map(k=>({key:k,value:S[k]}));
       Object.keys(S.lessons||{}).forEach(ym=>{ if(S.lessons[ym])out.push({key:"les:"+ym,value:S.lessons[ym]}); });   /* 수업 집계 — 달마다 한 줄 */
@@ -8593,9 +8604,39 @@ function syRecord(t,k,before,after){
 
 /* ── 서버로 보내기 ── */
 function syPushSoon(){ clearTimeout(SYNC.retry); SYNC.retry=setTimeout(syPush,250); syPaint(); }
+/* v149: 서버가 '규칙 위반'으로 거절한 것(다시 보내도 계속 거절) vs 잠깐 실패(인터넷·로그인 만료)를 나눈다 */
+function syPermErr(e){ const c=String((e&&e.code)||""); return c==="P0001"||/^23/.test(c)||c==="42501"||c==="22P02"||c==="42703"||c==="PGRST204"; }
+function syAuthErr(e){ const c=String((e&&e.code)||""), m=String((e&&e.message)||""); return c==="PGRST301"||c==="PGRST302"||/jwt/i.test(m)||(/token/i.test(m)&&/expired|invalid/i.test(m)); }
+async function syRefreshAuth(){ try{ const r=await SYNC.sb.auth.refreshSession(); return !(r&&r.error); }catch(e){ return false; } }
+async function syUpsert(t,body,conflict){
+  let r=await SYNC.sb.from(t).upsert(body,{onConflict:conflict});
+  if(r.error&&syAuthErr(r.error)&&await syRefreshAuth())r=await SYNC.sb.from(t).upsert(body,{onConflict:conflict});
+  return r.error||null;
+}
+/* 거절된 줄은 서버에 있는 그대로 다시 받아 화면을 되돌린다.
+   바로 바꾸지 않고, 화면을 다시 그릴 때(글 쓰는 중이 아닐 때) 한꺼번에 바꾼다 → 쓰던 글이 날아가지 않는다 */
+async function syRefetch(list){
+  const got=[];
+  for(const x of list){
+    try{
+      let qy=SYNC.sb.from(x.t).select(SYC[x.t].cols.join(","));
+      SY_PK[x.t].forEach(c=>{ qy=qy.eq(c,x.row[c]); });
+      const {data,error}=await qy; if(error)continue;
+      got.push({t:x.t,k:x.k,v:(data&&data[0])?(r=>({j:syCanon(r),r}))(syNorm(x.t,data[0])):null});
+    }catch(e){}
+  }
+  if(!got.length)return;
+  const prev=SYNC.rejFix;
+  SYNC.rejFix=()=>{ if(prev)prev();
+    got.forEach(g=>{ const rc=(SYNC.RC[g.t]=SYNC.RC[g.t]||{}), base=(SYNC.BASE[g.t]=SYNC.BASE[g.t]||{});
+      if(g.v){ rc[g.k]=g.v; base[g.k]=g.v; } else{ delete rc[g.k]; delete base[g.k]; }
+      if(SYNC.pend[g.t])SYNC.pend[g.t].delete(g.k); }); };
+  syRebuildSoon();
+}
 async function syPush(){
   if(SYNC.pushing){ SYNC.again=true; return; }
   SYNC.pushing=true; SYNC.again=false; syPaint();
+  const rejected=[];
   try{
     for(const t of SY_PUSH_ORDER){
       const q=SYNC.pend[t]; if(!q||!q.size)continue;
@@ -8610,8 +8651,20 @@ async function syPush(){
           const part=g.slice(i,i+400);
           /* 바뀐 칸만 보낼 때도 '비우면 안 되는 칸'(이름)은 같이 보낸다 — 서버는 넣기 전에 빈칸부터 검사한다 */
           const body=part.map(([,o])=>{ if(!o.cols)return o.row; const x={}; SY_PK[t].concat(SY_NEED[t]||[],o.cols).forEach(c=>x[c]=o.row[c]); return x; });
-          const {error}=await SYNC.sb.from(t).upsert(body,{onConflict:conflict});
-          if(error)throw error;
+          const error=await syUpsert(t,body,conflict);
+          if(error&&!syPermErr(error))throw error;
+          if(error){
+            /* v149: 묶음 중 한 줄이라도 거절되면 묶음 전체가 안 들어간다 → 한 줄씩 다시 보내서 거절된 줄만 뺀다
+               (전에는 그 한 줄 때문에 계속 '저장 안 됨'이고 다른 기기에도 아무것도 안 넘어갔다) */
+            for(let x=0;x<part.length;x++){
+              const [k,o]=part[x];
+              const e1=await syUpsert(t,[body[x]],conflict);
+              if(e1&&!syPermErr(e1))throw e1;
+              if(q.get(k)===o)q.delete(k);
+              if(e1)rejected.push({t,k,row:o.row,e:e1});
+            }
+            continue;
+          }
           part.forEach(([k,o])=>{ if(q.get(k)===o)q.delete(k); });
         }
       }
@@ -8621,16 +8674,25 @@ async function syPush(){
         if(t==="attendance")res=await SYNC.sb.from(t).delete().in("k",part.map(([k])=>k));
         else if(t==="contacts"){ for(const [k,o] of part){ res=await SYNC.sb.from(t).delete().eq("member_id",o.row.member_id).eq("kind",o.row.kind); if(res.error)break; } }
         else res=await SYNC.sb.from(t).delete().in(t==="settings"?"key":"id",part.map(([k])=>k));
-        if(res&&res.error)throw res.error;
+        if(res&&res.error&&!syPermErr(res.error))throw res.error;
+        if(res&&res.error)part.forEach(([k,o])=>rejected.push({t,k,row:o.row,e:res.error}));
         part.forEach(([k,o])=>{ if(q.get(k)===o)q.delete(k); });
       }
     }
     SYNC.fail=0; SYNC.status="";
   }catch(e){
-    SYNC.fail++; SYNC.status="저장 안 됨 — "+(e.message||e);
+    SYNC.fail++;
+    SYNC.status=syAuthErr(e)?"로그인이 만료됐어요 — 새로고침 후 다시 로그인해 주세요":"저장 안 됨 — "+(e.message||e);
     clearTimeout(SYNC.retry); SYNC.retry=setTimeout(syPush,Math.min(30000,3000*SYNC.fail));
-    if(SYNC.fail===1)toast("서버에 저장하지 못했어요. 잠시 뒤 다시 보냅니다.");
-  }finally{ SYNC.pushing=false; syPaint(); if((SYNC.again||syPending())&&!SYNC.fail)syPushSoon(); }
+    if(SYNC.fail===1)toast(syAuthErr(e)?"로그인이 만료됐어요. 새로고침 후 다시 로그인해 주세요.":"서버에 저장하지 못했어요. 잠시 뒤 다시 보냅니다.");
+  }finally{
+    if(rejected.length){
+      SYNC.lastReject={at:Date.now(),n:rejected.length,msg:rejected[0].e.message||String(rejected[0].e)};
+      toast("서버가 받지 않은 변경 "+rejected.length+"건은 서버 내용으로 되돌렸어요 — "+SYNC.lastReject.msg);
+      syRefetch(rejected);
+    }
+    SYNC.pushing=false; syPaint(); if((SYNC.again||syPending())&&!SYNC.fail)syPushSoon();
+  }
 }
 /* 머리글 저장 상태 */
 function syPaint(){
@@ -8666,7 +8728,10 @@ function syRebuild(){
     m.notes.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:(a.d<b.d?1:a.d>b.d?-1:0));   /* 이 컴퓨터에서처럼 '쓴 순서' 그대로 */
   });
   S.regs=R("regs").map(r=>Object.assign({},syClone(r.extra)||{},{id:r.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.id).localeCompare(String(a.id)));
-  S.trials=R("trials").map(r=>{ const t=Object.assign({},syClone(r.data)||{},{id:r.id}); if(r.sign)t.sign=syClone(r.sign); return t; });
+  S.trials=R("trials").map(r=>{ const t=Object.assign({},syClone(r.data)||{},{id:r.id});
+    /* v149: 서명된 체험은 내용 칸이 잠겨 있어서 회원 연결·담당은 '칸'(member_id·staff_id)에만 남는다 → 칸 값을 쓴다 */
+    if(r.sign){ t.sign=syClone(r.sign); t.memberId=r.member_id||null; if(r.staff_id)t.staffId=r.staff_id; }
+    return t; });
   S.lessons={}; S.pay={};
   R("settings").forEach(r=>{ if(SY_SETTINGS.indexOf(r.key)>=0&&r.value!=null)S[r.key]=syClone(r.value);
     else if(/^les:\d{4}-\d\d$/.test(r.key)&&r.value)S.lessons[r.key.slice(4)]=syClone(r.value);
@@ -8683,7 +8748,9 @@ function syRebuildSoon(){
     const typing=a&&a.closest&&a.closest("#main,#drawer,#docpane,#pop")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|search|tel|number|)$/.test(a.type||"")))&&String(a.value||"").length>0;
     if(typing||S.editMemo||(typeof TD!=="undefined"&&TD)){ SYNC.waitRebuild=true; return; }
     SYNC.waitRebuild=false;
-    syFlush(); syRebuild(); render();
+    syFlush();
+    if(SYNC.rejFix){ const f=SYNC.rejFix; SYNC.rejFix=null; f(); }   /* v149: 서버가 거절한 줄을 서버 내용으로 */
+    syRebuild(); render();
   },400);
 }
 
