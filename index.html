@@ -1139,7 +1139,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v156 · 12/15 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v157 · 12/15 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -2672,19 +2672,19 @@ function viewTeam(){
   h+='</tbody></table></div></div>';
   return h+'</div>';
 }
-/* v151: 강사 열 머리 둘째 줄 — 이번 달 총 수업 수 · 이번 달 실현 인센티브 (v156, 모두에게 보임)
+/* v151: 강사 열 머리 둘째 줄 — 이번 달 총 수업 수 · 이번 달 수업 시간(v157) · 실현 인센티브 (v156, 모두에게 보임)
    수업 수는 예약 내역(수업 집계)이 있으면 그 기준, 없으면 회원 엑셀 출석(어제까지) 기준 */
 function colMonthStat(s){
   const ym=TODAY().slice(0,7), lab=(+ym.slice(5))+"월";
-  let n=0, inc=null, tip="", why="";
+  let n=0, hr=null, inc=null, tip="", why="";
   if((S.lessons||{})[ym]){
     const M=lesMonth(ym), b=M.by[normName(s.name)];
-    n=b?b.n:0; tip=(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준 · 실현 인센 = 어제까지 한 수업의 인센티브(세전)";
+    n=b?b.n:0; hr=b?b.h:0; tip="수업 시간 = 25·30분 0.5 · 50·60분 1 (어제까지 "+n+"개) · "+(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준 · 실현 인센 = 어제까지 한 수업의 인센티브(세전)";
     if(!s.id||ym<PAY_START)why="";
     else if(b){ const p=payCalc(ym,s.id,b.amt,M.elapsed?b.est:b.floor); inc=p.total; }   /* v156: 예상 대신 실현 — 어제까지 한 수업으로 이미 생긴 인센티브 */
     else inc=0;
   }else{ n=teacherMonthCount(s.name); tip="회원 엑셀 출석 기준 · 어제까지"; why="예약 내역을 올리면 보여요"; }
-  return '<span class="cms" style="display:block;margin-top:2px" title="'+esc(tip)+'">'+lab+' 수업 '+n+'회 · 실현 인센 '+
+  return '<span class="cms" style="display:block;margin-top:2px" title="'+esc(tip)+'">'+lab+' 수업 '+(hr!=null?lesHrTxt(hr):n+'회')+' · 실현 인센 '+
     (inc!=null?'<b>'+lesWon(inc)+'</b>':'<i title="'+esc(why)+'">–</i>')+'</span>';
 }
 /* 날짜 이동 바 — 오늘이 아니면 '오늘로' 버튼과 안내를 더 보여준다 */
@@ -4868,6 +4868,9 @@ function lesTier(name){
 }
 const lesDur=x=>toMin(x.e)-toMin(x.s);
 const lesLong=x=>lesDur(x)>=45;
+/* v157: 수업 시간 — 25·30분 줄 = 0.5시간, 50·60분 줄 = 1시간 (리빌딩 1개 = 릴렉싱 2개) */
+const lesHr=x=>lesLong(x)?1:0.5;
+const lesHrTxt=h=>(Math.round((h||0)*10)/10).toLocaleString("ko-KR")+"시간";
 /* 고칠 줄 — 줄 길이와 수강권 길이가 안 맞는다 */
 const lesBad=(x,k)=>!!k&&(lesLong(x)!==(k==="rb"));
 /* 고치면 들어올 금액(추정): 25분권 50분 한 줄 → 두 줄, 50분권 25분 한 줄 → 50분 1개 */
@@ -5001,15 +5004,15 @@ function lesAgg(rows){
   rows.forEach(x=>{
     const k=lesTier(x.p);
     st[x.st||"-"]=(st[x.st||"-"]||0)+1;
-    const o=(T[x.t]=T[x.t]||{name:x.t,tiers:{},passes:{},n:0,amt:0,rows:0,bad:0,badAmt:0}); o.rows++;
+    const o=(T[x.t]=T[x.t]||{name:x.t,tiers:{},passes:{},n:0,h:0,amt:0,rows:0,bad:0,badAmt:0}); o.rows++;
     if(!k){ (unk[x.p]=unk[x.p]||{n:0,t:{}}).n++; unk[x.p].t[x.t]=(unk[x.p].t[x.t]||0)+1; return; }
     if(lesBad(x,k)){ const f=lesFixAmt(x,k); bad.push({x,k,fix:f}); o.bad++; o.badAmt+=f; return; }
-    const pr=lesPrice(k,x.d); o.tiers[k]=(o.tiers[k]||0)+1; o.n++; o.amt+=pr;
+    const pr=lesPrice(k,x.d); o.tiers[k]=(o.tiers[k]||0)+1; o.n++; o.h+=lesHr(x); o.amt+=pr;
     const p=(o.passes[x.p]=o.passes[x.p]||{name:x.p,tier:k,n:0,amt:0}); p.n++; p.amt+=pr;
   });
   const list=Object.values(T).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,"ko"));
-  const tot={tiers:{},n:0,amt:0,bad:0,badAmt:0};
-  list.forEach(o=>{ LES_TIERS.forEach(t=>tot.tiers[t.k]=(tot.tiers[t.k]||0)+(o.tiers[t.k]||0)); tot.n+=o.n; tot.amt+=o.amt; tot.bad+=o.bad; tot.badAmt+=o.badAmt; });
+  const tot={tiers:{},n:0,h:0,amt:0,bad:0,badAmt:0};
+  list.forEach(o=>{ LES_TIERS.forEach(t=>tot.tiers[t.k]=(tot.tiers[t.k]||0)+(o.tiers[t.k]||0)); tot.n+=o.n; tot.h+=o.h; tot.amt+=o.amt; tot.bad+=o.bad; tot.badAmt+=o.badAmt; });
   return {list,tot,unk,bad,st};
 }
 /* ── 이번 달 ── 어제까지 한 수업 · 마지막 수업일 하루 · 예약 포함(최소) · 지금 속도면(예상) · 지난달 같은 수업일 수 */
@@ -5027,12 +5030,12 @@ function lesMonth(ym){
   const pym=lesPrevYm(ym), prow=lesRowsOf(pym);
   let P=null, pCut=null;
   if(prow.length&&elapsed){ const pd=[...new Set(prow.filter(x=>lesWk(x.d)).map(x=>x.d))].sort(); if(pd.length>=elapsed){ pCut=pd[elapsed-1]; P=lesAgg(prow.filter(x=>x.d<=pCut)); } }
-  const f=(G,t)=>G?(G.list.find(z=>z.name===t)||{n:0,amt:0,bad:0,badAmt:0}):null;
+  const f=(G,t)=>G?(G.list.find(z=>z.name===t)||{n:0,h:0,amt:0,bad:0,badAmt:0}):null;
   const names=[...new Set(ALL.list.map(z=>z.name))].sort((a,b)=>(f(A,b).amt-f(A,a).amt)||(f(B,b).amt-f(B,a).amt)||a.localeCompare(b,"ko"));
   const mk=(a,b,l,p,al)=>{
     const floorN=a.n+b.n, floor=a.amt+b.amt;
     const estN=Math.max(floorN,Math.round(a.n+(elapsed?a.n/elapsed:0)*left)), est=Math.max(floor,a.amt+(elapsed?a.amt/elapsed:0)*left);
-    return {n:a.n,amt:a.amt,dayN:l?l.n:0,dayAmt:l?l.amt:0,floorN,floor,estN,est,pN:p?p.n:null,pAmt:p?p.amt:null,bad:al.bad,badAmt:al.badAmt};
+    return {n:a.n,h:a.h||0,amt:a.amt,dayN:l?l.n:0,dayAmt:l?l.amt:0,floorN,floor,estN,est,pN:p?p.n:null,pAmt:p?p.amt:null,bad:al.bad,badAmt:al.badAmt};
   };
   const by={}; names.forEach(t=>{ by[t]=Object.assign({name:t},mk(f(A,t),f(B,t),L?f(L,t):null,P?f(P,t):null,f(ALL,t))); });
   const tot=mk(A.tot,B.tot,L?L.tot:null,P?P.tot:null,ALL.tot);
