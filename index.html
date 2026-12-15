@@ -663,6 +663,11 @@
   .dinfo textarea{width:100%;min-height:32px;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit;font-size:13px;line-height:1.5;box-sizing:border-box;overflow-y:auto}
   .dinfo small{display:block;margin-top:3px;font-size:11.5px;color:var(--fnt)}
   .dinfo .ro{font-size:13px;color:var(--ink);white-space:pre-wrap}
+  .dinfo.d3{grid-template-columns:auto 150px 1fr}
+  .dinfo .dtel{height:32px;display:flex;align-items:center;padding:0 2px;font-weight:700;white-space:nowrap}
+  .tcard.tcmini .tch{margin-bottom:0}
+  .tch{flex-wrap:wrap;row-gap:4px} .tch b,.tch .lnk,.tch .tdno,.tch .tag{white-space:nowrap}
+  @media(max-width:560px){ .dinfo.d3{grid-template-columns:1fr 1fr} .dinfo.d3 .dtel{grid-column:1/-1} }
   .tsign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
   .tterms b{font-size:13px} .tterms p{margin:8px 0;font-size:14px;line-height:1.7;color:var(--ink)}
   .tterms small{font-size:11.5px;color:var(--fnt);line-height:1.5}
@@ -1124,6 +1129,7 @@
   .lpf button:hover{border-color:var(--navy2)}
   .lpf button[disabled]{opacity:.45;cursor:default}
   .lpf button[disabled]:hover{border-color:var(--line)}
+  .colh .cms b{font-weight:700;color:var(--ink)} .colh .cms i{font-style:normal;color:var(--fnt)}
 </style>
 </head>
 <body>
@@ -1131,7 +1137,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v150 · 12/11 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v153 · 12/15 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -1501,12 +1507,17 @@ function regHitText(m){
 }
 /* 강사 이름 칸 색 — 부드러운 톤으로 고정 지정 */
 const soonExhaust=m=>(etaDays(m)??999)<=14;
+/* v153: 파트장이 정한 색 — 웅희 검정 · 수현 보라 · 다은 노랑 · 지원 주황 · 종원 민트.
+   성 없이 이름만 적혀 있어도 맞도록 뒤 두 글자로도 찾는다 */
 const STAFF_COLORS={
-  '민웅희':{b:'#1c3557',bg:'#eef1f6'},
-  '강다은':{b:'#c9a227',bg:'#fbf6e2'},
-  '차지원':{b:'#b06510',bg:'#fdefdf'}
+  '민웅희':{b:'#1f1f1f',bg:'#efefef'},
+  '강수현':{b:'#7c4dcc',bg:'#f2edfb'},
+  '강다은':{b:'#e0ae0b',bg:'#fcf5d9'},
+  '차지원':{b:'#e8780f',bg:'#fdeedd'},
+  '심종원':{b:'#22b39c',bg:'#e2f6f2'}
 };
-const staffColor=name=>STAFF_COLORS[normName(name)]||null;
+const staffColor=name=>{ const n=normName(name); if(!n)return null; if(STAFF_COLORS[n])return STAFF_COLORS[n];
+  const k=Object.keys(STAFF_COLORS).find(x=>n.length>=2&&x.slice(-2)===n.slice(-2)); return k?STAFF_COLORS[k]:null; };
 /* 오늘 카드 안에 작게 띄우는 수강권 목록. endingPass가 있으면 그 줄에 '오늘종료' 태그 */
 function passLines(m,endingPass,day){
   const d=day||TODAY();
@@ -2498,7 +2509,7 @@ function numCard(v,label,tone,go){
     '<div class="bar"></div><div class="in"><div><span class="v">'+v+'</span>'+
     '<span class="u">명</span></div><div class="l">'+label+'</div></div></button>';
 }
-function factLine(m,extra){
+function factLine(m,extra,o){
   const r=remain(m), w=perWeek(m), g=gapDays(m), mn=minutesEach(m), paid=isPaid(m);
   const f=[];
   if(r!==null)f.push((isRegTarget(m)?'<span class="hot">잔여 '+r+'</span>':'잔여 <b>'+r+'</b>'));
@@ -2517,7 +2528,7 @@ function factLine(m,extra){
   if(neverCame(m))f.push('<span class="hot">아직 한 번도 안 옴</span>');
   else if(g!==null&&g>=S.goneDays)f.push('<span class="hot">'+g+'일 만에</span>');
   else if(g!==null&&(!extra||!extra.__today))f.push(g+'일 전 방문');
-  if(m.phone)f.push(esc(fmtPhone(m.phone)));
+  if(m.phone&&!(o&&o.noPhone))f.push(esc(fmtPhone(m.phone)));
   return f.concat(extra||[]).join(' · ');
 }
 function tagsOf(m,o){
@@ -2623,13 +2634,11 @@ function viewTeam(){
     cols.forEach(r=>{
       const sc=staffColor(r.s.name);
       const st=sc?' style="--c:'+sc.b+'"':'';
-      const tc=teacherTodayCount(r.s.name), mc=teacherMonthCount(r.s.name);
-      const od=openDaysOf(); const avg=od?(mc/od).toFixed(1):null;
       h+='<div class="col"><div class="colh"'+st+'>'+
         (r.s.id?'<button data-a="me" data-v="'+r.s.id+'">'+esc(r.s.name)+'</button>'
                :'<button>'+esc(r.s.name)+'<span class="tag o" style="margin-left:5px">목록 없음</span></button>')+
         '<span>'+r.cards.length+'명'+(r.n!==null?' · 책임 '+r.n:'')+'</span>'+
-        '<span style="display:block;margin-top:2px">오늘 '+tc+'회'+(avg!==null?' · 하루평균 '+avg+'회':'')+'</span></div>';
+        colMonthStat(r.s)+'</div>';
       { const n=nowMin(); let lined=false;
         r.cards.forEach(x=>{ if(!lined&&x.time&&toMin(x.time)>n){ h+=nowLine(); lined=true; } h+=lessonCard(x,today,r.s.name,up); });
         if(!lined&&r.cards.some(x=>x.time))h+=nowLine(); }
@@ -2660,6 +2669,22 @@ function viewTeam(){
   });
   h+='</tbody></table></div></div>';
   return h+'</div>';
+}
+/* v151: 강사 열 머리 둘째 줄 — 이번 달 총 수업 수 · 이번 달 예상 인센티브 (모두에게 보임)
+   수업 수는 예약 내역(수업 집계)이 있으면 그 기준, 없으면 회원 엑셀 출석(어제까지) 기준 */
+function colMonthStat(s){
+  const ym=TODAY().slice(0,7), lab=(+ym.slice(5))+"월";
+  let n=0, inc=null, tip="", why="";
+  if((S.lessons||{})[ym]){
+    const M=lesMonth(ym), b=M.by[normName(s.name)];
+    n=b?b.n:0; tip=(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준";
+    if(!s.id||ym<PAY_START)why="";
+    else if(!payGet(ym,s.id))why="결제 합계를 넣으면 보여요 (관리 › 수업 인센티브)";
+    else if(b){ const p=payCalc(ym,s.id,b.amt,M.elapsed?b.est:b.floor); inc=M.elapsed?lesR10k(p.totalE):p.total; }
+    else inc=0;
+  }else{ n=teacherMonthCount(s.name); tip="회원 엑셀 출석 기준 · 어제까지"; why="예약 내역을 올리면 보여요"; }
+  return '<span class="cms" style="display:block;margin-top:2px" title="'+esc(tip)+'">'+lab+' 수업 '+n+'회 · 예상 인센 '+
+    (inc!=null?'<b>'+lesWon(inc)+'</b>':'<i title="'+esc(why)+'">–</i>')+'</span>';
 }
 /* 날짜 이동 바 — 오늘이 아니면 '오늘로' 버튼과 안내를 더 보여준다 */
 function dateNav(day,opt){
@@ -4196,9 +4221,6 @@ function viewData(){
         '되돌리기 직전 상태가 남아 있어요 — 회원 <b>'+(u?u.members:0)+'</b>명 · 메모 <b>'+(u?u.notes:0)+'</b>건 '+
         '<button class="lnk" data-a="undorestore">이걸로 되살리기</button></div>';
     })():'')+
-    '<div class="note">이 컴퓨터 — <b>'+esc(S.box||"이름 없음")+'</b>'+
-    (S.ro?' · 보기 전용 <button class="lnk" data-a="unlock">잠금 풀기</button>':'')+
-    ' <button class="lnk" data-a="rebox">바꾸기</button></div>'+
     '<div class="note">받아둘 내용 — 회원 <b>'+bc.members+'</b>명 · 메모 <b>'+bc.notes+'</b>건 · '+
     '책임자 지정 <b>'+bc.assigned+'</b>명 · 보드에서 직접 옮긴 회원 <b>'+bc.forceYm+'</b>명 · 등록기록 <b>'+bc.regs+'</b>건. '+
     '받은 파일은 <b>두 군데</b>(컴퓨터 + 클라우드)에 두세요.</div></div>';
@@ -4384,7 +4406,6 @@ function workAvg(name){
   });
 }
 
-/* 오늘 이 강사가 한 회차 수 (25분=1회) */
 /* 이번 달 센터가 며칠 열었나. 수업이 하나라도 있던 날을 센다.
    직접 넣은 값이 있으면 그걸 따른다. */
 function openDaysAuto(ym){
@@ -4398,10 +4419,6 @@ function openDaysAuto(ym){
   });
 }
 const openDaysOf=ym=>(+S.workDays||openDaysAuto(ym||ymOf(new Date()))||0);
-function teacherTodayCount(name){
-  return dayList(TODAY()).filter(x=>normName(x.teacher)===normName(name))
-    .reduce((s,x)=>s+x.slots,0);
-}
 /* 이번 달 1일부터 오늘까지 이 강사가 한 총 회차 수 */
 function teacherMonthCount(name){
   const t=TODAY(), start=t.slice(0,7)+"-01";
@@ -4427,7 +4444,6 @@ function CRITERIA_(){
     {t:"만료",d:"기간이 지났거나 잔여를 다 쓰면 끝난 수강권으로 봅니다"},
     {t:"이탈",d:"살아있는 수강권이 0개가 된 다음 날 이탈로 기록하고 휴지통으로 보냅니다. 나중에 새 수강권이 생기면 스스로 되살아납니다"},
     {t:"휴지통 태그",d:"‘자동’은 수강권이 끝나 프로그램이 넣은 것, ‘수동’은 사람이 이탈 버튼을 눌러 넣은 것입니다"},
-    {t:"컴퓨터 구분",d:"‘회사컴’만 쓰기가 됩니다. ‘내 컴퓨터’는 보기 전용으로 열려서, 확인하다 자료가 갈라지는 일을 막습니다"},
     {t:"소진 표시",d:"잔여가 0으로 처음 보인 날을 수강권에 찍어둡니다. 그날이 지나도 ‘소진 완료’로 남습니다"},
     {t:"회원 자료",d:"검사결과지·체험상담지 사진은 이 컴퓨터 브라우저 창고에 저장되고, 설정 → 데이터에서 보관 폴더를 연결하면 원본 사본이 ‘이름_전화끝4자리’ 폴더에 함께 쌓입니다. 백업 파일에는 사진이 들어가지 않으니 보관 폴더를 꼭 연결하세요. 브라우저 기록이 지워지면 ‘폴더에서 되살리기’로 되돌립니다. 다른 컴퓨터에서는 보이지 않습니다"},
     {t:"자료 순서",d:"자료가 있는 회원은 상세를 열면 옆에 자료 썸네일이 뜨고(1건이어도), 첫 번째 자료는 그 아래에 바로 열려 있고, 다른 썸네일을 누르면 그 자료로 바뀝니다(v137). 같은 썸네일을 다시 누르거나 ✕를 누르면 접힙니다. 더 크게 보려면 ‘크게’. 썸네일을 끌거나 ‘맨 앞으로’로 순서를 바꿉니다. 순서를 정해둔 회원은 새 자료가 첫 번째 바로 뒤에 들어갑니다"},
@@ -4588,9 +4604,17 @@ function paintDrawer(){
                :'<button class="t" data-a="startnameedit" data-v="'+m.id+'" style="background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted" title="눌러서 이름 수정">'+esc(m.name)+'</button>'))+
       '<span class="tag n">책임 '+esc(staffName(m)||"없음")+'</span>'+tagsOf(m,{hideStaff:true})+
       (docCount(m)?'<button class="btn sm gh dnarrow" data-a="docopen">자료 '+docCount(m)+'건 보기</button>':'')+'</div>'+
-    '<div class="s">'+factLine(m)+'</div></div>'+
+    '<div class="s">'+factLine(m,null,{noPhone:true})+'</div></div>'+
     '<button class="x" data-a="close">✕</button></div><div class="db">';
 
+  /* v153: 전화·생년월일·주소를 맨 위로 — 상담·전화할 때 바로 보이게. 전화는 머리 줄에서 뺐다 */
+  h+='<div><div class="dsec">기본 정보</div><div class="dinfo d3">'+
+    '<div class="ro dtel">'+(m.phone?esc(fmtPhone(m.phone)):'<span style="color:var(--fnt)">전화 없음</span>')+'</div>'+
+    (S.ro?'<div class="ro">'+esc(m.birth||"생년월일 없음")+(m.birth?' · '+ageOf(m.birth):'')+'</div><div class="ro">'+esc(m.addr||"주소 없음")+'</div>'
+      :'<div><input data-a="mbirth" data-v="'+m.id+'" value="'+esc(m.birth||"")+'" placeholder="생년월일 예: 19650312" inputmode="numeric">'+
+        (m.birth?'<small>'+ageOf(m.birth)+(m.birthHand?'':' · 엑셀')+'</small>':'')+'</div>'+
+       '<textarea class="grow" rows="1" data-a="maddr" data-v="'+m.id+'" placeholder="주소 (자유롭게)">'+esc(m.addr||"")+'</textarea>')+
+    '</div></div>';
   /* 재등록·이탈·전화·휴지통 버튼은 뺐다 (재등록·이탈은 회원 줄과 예측 보드에 있음).
      휴지통 회원을 손으로 꺼내는 곳은 여기뿐이라 휴지통/되돌리기 버튼만 남긴다 */
   if(!S.ro)h+='<div style="display:flex;gap:6px;flex-wrap:wrap">'+
@@ -4598,12 +4622,6 @@ function paintDrawer(){
     :'<button class="btn" data-a="trash" data-v="'+m.id+'" title="이탈로 세지 않고 목록에서만 치웁니다">휴지통</button>')+'</div>';
   if(m.prio===undefined&&!S.ro&&memPrioInit(m))save();
   h+=memPrioHtml(m);
-  h+='<div><div class="dsec">기본 정보</div><div class="dinfo">'+
-    (S.ro?'<div class="ro">'+esc(m.birth||"생년월일 없음")+(m.birth?' · '+ageOf(m.birth):'')+'</div><div class="ro">'+esc(m.addr||"주소 없음")+'</div>'
-      :'<div><input data-a="mbirth" data-v="'+m.id+'" value="'+esc(m.birth||"")+'" placeholder="생년월일 예: 19650312" inputmode="numeric">'+
-        (m.birth?'<small>'+ageOf(m.birth)+(m.birthHand?'':' · 엑셀')+'</small>':'')+'</div>'+
-       '<textarea class="grow" rows="1" data-a="maddr" data-v="'+m.id+'" placeholder="주소 (자유롭게)">'+esc(m.addr||"")+'</textarea>')+
-    '</div></div>';
   h+=trialDrawerHtml(m);
 
   h+='<div><div class="dsec">책임자</div>'+
@@ -4710,7 +4728,6 @@ async function askRestore(file){
   const n=nowStat();
   window.__PENDING_RESTORE__=j;
   const older=d.day&&d.day<n.day;
-  const sameBox=(j.box||"")===(S.box||"");
   const row=(lab,a,b)=>'<tr><td style="color:var(--mut2)">'+lab+'</td>'+
     '<td style="text-align:right">'+a+'</td>'+
     '<td style="text-align:center;color:var(--mut2)">→</td>'+
@@ -4721,8 +4738,6 @@ async function askRestore(file){
     '이 파일 — <b>'+esc(d.box)+'</b> · '+esc(d.at||d.day||"시각 미상")+'</div></div>';
   if(older)h+='<div style="padding:8px 20px 0"><div class="note" style="border-color:var(--red);color:var(--red)">'+
     '⚠️ 이 파일('+esc(d.day)+')이 지금 자료('+esc(n.day)+')보다 오래됐어요. 되돌리면 그 사이에 쓴 메모가 사라집니다.</div></div>';
-  if(!sameBox&&j.box)h+='<div style="padding:8px 20px 0"><div class="note">'+
-    '이 파일은 <b>'+esc(j.box)+'</b>에서 만들었고, 지금 컴퓨터는 <b>'+esc(S.box||"이름 없음")+'</b>이에요.</div></div>';
   h+='<div style="padding:10px 20px 4px"><table style="width:100%;font-size:12.5px">'+
     '<thead><tr><th></th><th style="text-align:right">지금</th><th></th><th style="text-align:right">되돌린 뒤</th></tr></thead><tbody>'+
     row("회원",n.members,d.members)+row("메모",n.notes,d.notes)+row("등록기록",n.regs,d.regs)+
@@ -6572,8 +6587,8 @@ const UNDO_NAME={memo:"메모 남기기",delmemo:"메모 지우기",mark:"컨택
   applysure:"책임자 한 번에 지정",autostaff:"책임자 자동 지정",
   addstaff:"강사 추가",delstaff:"강사 지우기",sstatus:"강사 상태 바꾸기",addall:"강사 모두 추가",
   addone:"강사 추가",forceym:"예상 달 정하기",delreg:"기록 지우기",
-  restorego:"백업 되돌리기",undorestore:"직전 상태로 되살리기",setbox:"컴퓨터 이름",rebox:"컴퓨터 이름",
-  unlock:"잠금 풀기",autoshare:"자동 내보내기"};
+  restorego:"백업 되돌리기",undorestore:"직전 상태로 되살리기",
+  autoshare:"자동 내보내기"};
 
 const RO_OK=["me","tab","settab","open","close","filter","filter2","more","closepop","stat","logclose","dnav","dpick","exportmembers","exportstaff","exportregs","fold","foldall","rpf","rpsort","rpg","critall","mgv","fcym","fcsel","dbsel","dbgo"];
 document.addEventListener("click",e=>{
@@ -6843,19 +6858,6 @@ document.addEventListener("click",e=>{
   if(a==="canceledit"){ S.editMemo=null; render(); return; }
   if(a==="delreg"){ S.regs=S.regs.filter(r=>r.id!==v); save(); render(); return; }
   if(a==="share"){ exportShare(); return; }
-  if(a==="setbox"){
-    S.box=v||"회사컴"; S.unlocked=false; applyBoxMode();
-    closePop(); save(); render();
-    toast("이 컴퓨터를 ‘"+S.box+"’으로 정했어요"+(S.box==="내 컴퓨터"?" · 보기 전용":""));
-    return;
-  }
-  if(a==="rebox"){ askBox(); return; }
-  if(a==="unlock"){
-    if(!confirm("보기 전용을 잠시 풉니다.\n\n여기서 쓴 내용은 회사컴으로 가져갈 수 없어요. 시험해 볼 때만 쓰세요."))return;
-    S.unlocked=true; applyBoxMode(); render();
-    toast("잠금을 풀었어요 · 여기서 쓴 내용은 회사컴에 반영되지 않아요");
-    return;
-  }
   if(a==="backup"){ backup(); return; }
   if(a==="migexport"){ exportMigration(); return; }
   if(a==="restorepick"&&HOSTED){ toast("서버 모드에서는 백업으로 덮어쓰지 않아요."); return; }
@@ -7472,6 +7474,7 @@ function docAction(a,v,t){
   if(a==="docrestore"){ docRestoreFromDir(); return true; }
   if(!m)return false;
   if(a==="docsel"){ if(DV.open&&DV.id===v){ DV.open=false; } else { DV.id=v; DV.page=0; DV.open=true; } paintDocs(); return true; }
+  if(a==="docshow"){ DV.id=v; DV.page=0; DV.open=true; DV.pane=true; DV.add=false; paintDocs(); return true; }   /* v153: 체험 상담 줄의 '확인서 보기' */
   if(a==="docclose"){ DV.open=false; paintDocs(); return true; }
   if(a==="docpg"){ docMove(+v); return true; }
   if(a==="docbig"){ DV.full=true; paintDocFull(); return true; }
@@ -8074,16 +8077,22 @@ function trialForm(){
   return h;
 }
 /* 상세 서랍 안 '체험 상담' 칸 */
+/* v153: 서명한 동의서가 자료에 있으면 내용(그림·순위·메모)은 자료 창에서 보므로 여기선 한 줄만.
+   추가 메모는 동의서에 없으니 그대로 보여 준다. 동의서를 아직 못 받았거나 자료를 못 읽으면 예전처럼 다 보여 준다 */
+function trialSignDoc(t){ return (t.sign&&t.sign.docId&&DOCS.ready&&!DOCS.failed)?(DOCS.list.find(x=>x.id===t.sign.docId)||null):null; }
 function trialDrawerHtml(m){
   const tl=trialsOf(m); if(!tl.length)return "";
-  return '<div><div class="dsec">체험 상담 '+tl.length+'건</div>'+tl.map(t=>
-    '<div class="tcard"><div class="tch"><b>'+esc(t.date)+'</b>'+(t.staffId?'<span class="tag n">'+esc(staffName({staffId:t.staffId})||"")+'</span>':'')+
+  return '<div><div class="dsec">체험 상담 '+tl.length+'건</div>'+tl.map(t=>{
+    const sd=trialSignDoc(t);
+    const adds=(t.adds||[]).length?'<div class="tcadd">추가 메모</div>'+t.adds.map(x=>'<div class="tcl"><i>'+esc(x.d.slice(5).replace("-","/"))+'</i><span>'+esc(x.text)+(x.by?' <em>— '+esc(x.by)+'</em>':'')+'</span></div>').join(""):'';
+    return '<div class="tcard'+(sd?' tcmini':'')+'"><div class="tch"><b>'+esc(t.date)+'</b>'+(t.staffId?'<span class="tag n">'+esc(staffName({staffId:t.staffId})||"")+'</span>':'')+
       (t.sign?'<span class="tag g">서명 ✓</span>'+(t.sign.no?'<span class="tdno">'+esc(t.sign.no)+'</span>':''):'<span class="tag o">서명 대기</span>')+'<span class="sp" style="flex:1"></span>'+
+      (sd?'<button class="lnk" data-a="docshow" data-v="'+sd.id+'">확인서 보기</button>':'')+
       (S.ro?'':'<button class="lnk" data-a="trialgo" data-v="'+t.id+'">상담 열기</button><button class="lnk" data-a="trialunlink" data-v="'+t.id+'">연결 끊기</button>')+'</div>'+
-      ((t.body&&((t.body.pins||[]).length||(t.body.dots||[]).length))?'<div class="tcfig">'+["front","back"].map(v=>trSvg(t.body,v,t.body,false)).join("")+'</div>':'')+
-      trialPreviewHtml(t)+
-      ((t.adds||[]).length?'<div class="tcadd">추가 메모</div>'+t.adds.map(x=>'<div class="tcl"><i>'+esc(x.d.slice(5).replace("-","/"))+'</i><span>'+esc(x.text)+(x.by?' <em>— '+esc(x.by)+'</em>':'')+'</span></div>').join(""):'')+
-    '</div>').join("")+'</div>';
+      (sd?adds:
+        ((t.body&&((t.body.pins||[]).length||(t.body.dots||[]).length))?'<div class="tcfig">'+["front","back"].map(v=>trSvg(t.body,v,t.body,false)).join("")+'</div>':'')+
+        trialPreviewHtml(t)+adds)+
+    '</div>'; }).join("")+'</div>';
 }
 
 /* ── 글 칸 입력 ── */
@@ -9312,28 +9321,12 @@ async function syImport(file){
 
 
 /* ===================== 시작 ===================== */
-/* 이 컴퓨터가 어디인지 한 번만 묻는다.
-   '회사컴'만 쓰기 가능. 집에서는 보기 전용으로 열려서, 확인하다 실수로 자료를 건드리는 일을 막는다. */
-function askBox(){
-  const h='<div class="popbox"><div class="poph"><div class="t">이 컴퓨터는 어디인가요?</div>'+
-    '<div class="s">한 번만 정하면 됩니다. 나중에 데이터 탭에서 바꿀 수 있어요</div></div>'+
-    '<div style="padding:14px 20px 6px;display:flex;flex-direction:column;gap:8px">'+
-    '<button class="btn navy" style="height:40px" data-a="setbox" data-v="회사컴">회사컴 — 실제로 쓰는 컴퓨터</button>'+
-    '<button class="btn" style="height:40px" data-a="setbox" data-v="내 컴퓨터">내 컴퓨터 — 확인만 (보기 전용)</button>'+
-    '</div><div style="padding:2px 20px 18px"><div class="note">'+
-    '‘내 컴퓨터’를 고르면 메모·업로드 같은 쓰기 기능이 잠깁니다. 자료가 갈라지지 않게 하려는 거예요.</div></div></div>';
-  $("pop").innerHTML=h; $("pop").classList.add("on");
-}
+/* v152: 회사컴/내 컴퓨터 구분은 없앴다 — 이제 서버(인터넷 주소)로 쓰니 컴퓨터마다 잠글 필요가 없다.
+   S.box는 백업 파일 이름에만 남는다(인터넷 주소로 열면 '웹', 파일로 열면 '이 컴퓨터'). */
 function applyBoxMode(){
   if(window.__SHARE__)return;
-  const home=(S.box==="내 컴퓨터")&&!S.unlocked;
-  S.ro=home;
-  document.body.classList.toggle("ro",home);
-  const b=$("ro");
-  if(b){
-    b.style.display=home?"block":"none";
-    if(home)b.textContent="내 컴퓨터 · 보기 전용 — 회사컴 자료를 건드리지 않으려고 잠갔어요";
-  }
+  S.ro=false; document.body.classList.remove("ro");
+  const b=$("ro"); if(b)b.style.display="none";
 }
 function boot(){
   if(window.__SHARE__){
@@ -9346,8 +9339,8 @@ function boot(){
     /* 인터넷 주소로 열면 이 컴퓨터 저장소는 쓰지 않는다 — 로그인 뒤 서버에서 불러온다 */
     if(HOSTED){ S.staff=[]; S.members=[]; S.box="웹"; }
     else if(!load())S.staff=[];
+    if(!S.box||S.box==="회사컴"||S.box==="내 컴퓨터")S.box=HOSTED?"웹":"이 컴퓨터";
     applyBoxMode();
-    if(!S.box){ render(); askBox(); return; }
   }
   render();
 }
