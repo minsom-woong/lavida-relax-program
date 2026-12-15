@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>릴렉싱 데스크</title>
+<!-- v150: 글꼴 Pretendard (인터넷이 안 되면 맑은 고딕으로 보인다) -->
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
     --navy:#1c3557; --navy2:#2b5286;
@@ -986,6 +988,142 @@
   .stats2col>div{min-width:0}
   .mine2col>div{min-width:0}
   .mineSide{display:flex;flex-direction:column;gap:14px;min-width:0}
+  /* ===================== v150 — 디자인 정돈 + 수업 메모 요약 카드·패널 ===================== */
+  /* 바탕·선 — 회색을 한 단계 걷어냈다 */
+  :root{
+    --bg:#f3f4f6; --line:#e6e8ec; --line2:#eef0f3; --line3:#f2f3f5;
+    --soft:#f8f9fa; --fill:#f3f4f6; --lpw:460px;
+  }
+  /* 글꼴 — Pretendard(인터넷에서 불러옴). 인터넷이 안 되면 맑은 고딕 */
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:13.5px;letter-spacing:-.006em}
+  .card{border-radius:12px;border-color:var(--line)}
+  .chead{padding:14px 18px}
+  .chead b{font-size:15px;font-weight:700;letter-spacing:-.015em}
+  .btn{border-color:#dfe2e7;border-radius:8px}
+  .btn.gh{border-color:#e3e6ea}
+  .btn.gh:hover{background:var(--fill)}
+
+  /* 태그 — 둥글고 옅게 */
+  .tag{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .tag.o{background:#fff2e3;color:#a35a0e}
+  .tag.r{background:#fdeceb;color:#b23a2f}
+  .tag.g{background:#e8f4ec;color:#1f7a4c}
+  .tag.n{background:#f0f2f5;color:var(--mut2)}
+
+  /* 날짜 줄 · 빌드업 점검 */
+  .tbr{padding:10px 14px;gap:6px}
+  .bcrow{padding:10px 16px;gap:6px 10px}
+  .bcrow>b{font-size:13px;font-weight:700}
+  .bcg{padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--mut)}
+  .bcm button{border-radius:999px;padding:2px 9px;background:#fdeeec}
+
+  /* 강사 열 머리 — 선생님 색은 위쪽 줄로 */
+  .col{border-left:1px solid var(--line2)}
+  .colh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 10px;
+    padding:13px 14px 11px;background:var(--sf);border-top:3px solid var(--c,var(--line));border-bottom:1px solid var(--line2)}
+  .colh>button{font-size:15.5px;font-weight:700;letter-spacing:-.02em;text-align:left;color:var(--ink)}
+  .colh>span{font-size:12px;color:var(--fnt2);white-space:nowrap}
+  .colh>span+span{grid-column:1/-1;display:block!important;margin-top:0!important;color:var(--mut2);font-weight:500}
+
+  /* 수업 요약 카드 — 왼쪽 시간 · 오른쪽 이름·상태·수강권. 누르면 오른쪽 패널 */
+  .lpc{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:10px;row-gap:5px;
+    padding:12px 14px;border-bottom:1px solid var(--line3);background:var(--sf);cursor:pointer;transition:background .12s}
+  .lpc:hover{background:#fafbfc}
+  .lpc>*{grid-column:2;min-width:0}
+  .lpc .t{display:contents}
+  .lpc .t b{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:1px;
+    font-size:13.5px;font-weight:650;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .lpc .t b i{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--fnt);margin-top:1px}
+  .lpc .t em{grid-column:2;grid-row:2;justify-self:start;margin:0;padding:0;background:none!important;
+    font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut2)}
+  .lpc .t em.me{display:none}
+  .lpc .t em.no{color:var(--red)}
+  .lpc .n{grid-row:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lpc .n .nm{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .lpc .sum .passes{margin:0}
+  .lpc .sum .passline,.lpc .sum .pl{font-size:12px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lpc .sum .passline b,.lpc .sum .pl b{font-weight:600;color:var(--ink)}
+  .lpc.r{background:var(--sf);box-shadow:inset 2px 0 0 #e58b80}
+  .lpc.g{background:var(--sf)}
+  .lpc.auto{box-shadow:inset 2px 0 0 var(--navy2)}
+  .lpc.auto.now{box-shadow:inset 2px 0 0 var(--green)}
+  .lpc.auto.after{box-shadow:inset 2px 0 0 #d99a55}
+  .lpc.sel,.lpc.sel:hover{background:#f1f5fb;box-shadow:inset 3px 0 0 var(--navy)!important}
+  .lplist{display:flex;flex-direction:column}
+  .lplist .lpc:last-child{border-bottom:0}
+
+  /* 지난 메모 · 입력칸 (패널·회원 상세·빌드업 점검 공통) */
+  .passline{font-size:12px;color:var(--mut2)}
+  .passline b{font-weight:600;color:var(--ink)}
+  .prev{font-size:12.5px;line-height:1.6;color:var(--ink);background:transparent;border-left:2px solid var(--line);
+    border-radius:0;padding:1px 0 1px 10px}
+  .prev em.dt{font-size:11px;font-weight:600;color:var(--fnt)}
+  .prev .tx{color:#3a4350;word-break:keep-all;overflow-wrap:anywhere}
+  .prev .tx b{display:inline-block;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:999px;background:#eef2f8;color:var(--navy)!important;margin-right:4px;line-height:17px}
+  .prev .tx i{color:var(--fnt);font-size:11.5px}
+  .prev .ed{opacity:.35} .prev:hover .ed{opacity:1}
+  .prev.mine.new{background:transparent;border-left-color:#8cc5a2}
+  .prev.none{border-left:0;padding-left:0}
+  .mhbtn{font-size:11.5px;font-weight:600;color:var(--navy2)}
+  .memo{min-height:34px;padding:7px 11px;border-radius:9px;background:var(--fill);border:1px solid transparent;
+    font-size:12.5px;line-height:1.5}
+  .memo::placeholder{color:#9ca3ad}
+  .memo:hover{background:#eef0f3}
+  .memo:focus{background:var(--sf);border-color:var(--navy2);box-shadow:0 0 0 3px rgba(43,82,134,.12)}
+
+  /* 지금 시각 줄 */
+  .nowline{padding:6px 14px;font-size:11px;font-weight:700;color:var(--red);gap:8px}
+  .col .nowline{padding:6px 14px}
+  .nowline::after{border-top:1.5px solid var(--red);opacity:.45}
+
+  /* ── 오른쪽 수업 메모 패널 ── */
+  .lpanel{display:none;position:fixed;right:0;bottom:0;top:var(--hd,95px);width:var(--lpw);background:var(--sf);
+    border-left:1px solid var(--line);box-shadow:-14px 0 36px rgba(20,30,50,.07);flex-direction:column;z-index:40}
+  .lpanel.on{display:flex}
+  @media(min-width:1101px){ body.lpon .pad{margin-right:var(--lpw)} }
+  @media(max-width:1100px){ .lpanel{width:min(var(--lpw),100vw);box-shadow:-14px 0 36px rgba(20,30,50,.16)} }
+  body.consult #lp{display:none!important}
+  .lph{padding:18px 22px 14px;border-bottom:1px solid var(--line2)}
+  .lpt{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut2);font-variant-numeric:tabular-nums}
+  .lpt .sp{flex:1}
+  .lpt .btn{height:30px}
+  .lpx{width:30px;height:30px;border-radius:8px;color:var(--fnt);font-size:15px}
+  .lpx:hover{background:var(--fill);color:var(--ink)}
+  .lpn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .lpn b{font-size:22px;font-weight:700;letter-spacing:-.025em;margin-right:2px}
+  .lpown{margin-top:4px;font-size:12px;font-weight:600;color:var(--mut2)} .lpown.no{color:var(--red)}
+  .lpp{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+  .lpp .passes{margin:0}
+  .lpp .passline,.lpp .pl{font-size:12.5px}
+  .lpact{display:flex;gap:6px;margin-top:12px}
+  .lpbody{flex:1;overflow:auto;padding:0 22px 10px}
+  .lpsec{padding:18px 0;border-bottom:1px solid var(--line3)}
+  .lpsec:last-child{border-bottom:0}
+  .lpl{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:10px}
+  .lpl span{font-weight:500;color:var(--fnt);font-size:12px}
+  .lpgoal{display:flex;flex-direction:column;gap:7px;padding:0;margin:0}
+  .lpgoal li{list-style:none;display:flex;align-items:baseline;gap:10px;font-size:13px;color:#2f3742}
+  .lpgoal li i{flex:none;width:19px;height:19px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;
+    font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-1px)}
+  .lpin label{display:block;font-size:12px;font-weight:600;color:var(--mut2);margin:12px 0 6px}
+  .lpin .lpl+label{margin-top:0}
+  .lpin .lpdone{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .lpin textarea.lpmemo{min-height:66px;max-height:none;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.55}
+  .lplog{display:flex;flex-direction:column}
+  .lplog .prev{border-left:0;padding:9px 0;border-top:1px solid var(--line3);font-size:13px}
+  .lplog .prev:first-child{border-top:0;padding-top:2px}
+  .lplog .prev em.dt{display:inline-block;min-width:38px}
+  .lpnone{font-size:12.5px;color:var(--fnt)}
+  .lpmore{margin-top:8px;font-size:12px;font-weight:600;color:var(--navy2)}
+  .lpmore:hover{text-decoration:underline}
+  .lpf{display:flex;gap:8px;padding:12px 22px 14px;border-top:1px solid var(--line2);background:var(--soft)}
+  .lpf button{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--mut2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}
+  .lpf button b{font-size:12.5px;color:var(--ink);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lpf button:hover{border-color:var(--navy2)}
+  .lpf button[disabled]{opacity:.45;cursor:default}
+  .lpf button[disabled]:hover{border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -993,7 +1131,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v149 · 12/11 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v150 · 12/11 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -2296,6 +2434,7 @@ function render(){
   }
   else m.innerHTML=L+viewStats();
   if(S.openId)paintDrawer();
+  paintLesson();   /* v150 수업 메모 패널 */
   paintDocs(); paintDocFull();
   if(S.signId||S.signList)paintSign(true);
   growAll($("main")); growAll($("drawer"));
@@ -2324,9 +2463,9 @@ function autoJumpCheck(){
 }
 function autoBusy(){
   const a=document.activeElement;
-  if(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("#main,#drawer,#docpane,#pop"))return true;
+  if(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("#main,#drawer,#docpane,#pop,#lp"))return true;
   if(S.openId||S.editMemo||$("pop").classList.contains("on"))return true;
-  return [...document.querySelectorAll("#main textarea")].some(t=>String(t.value||"").trim());
+  return [...document.querySelectorAll("#main textarea,#lp textarea")].some(t=>String(t.value||"").trim());
 }
 function renderKeep(){
   const hd=(document.querySelector("header")||{}).offsetHeight||0;
@@ -2473,14 +2612,8 @@ function viewTeam(){
   h+=buildCheckHtml(today);
 
 
-  const allKeys=dayList(today).map(cardKey);
-  const foldedN=dayList(today).filter(x=>isFolded(x,today)).length;
-  h+='<div class="card"><div class="chead"><b>오늘 수업 '+T.today+'명</b><span>강사별 · 시간순</span>'+
-     '<span class="sp"></span>'+
-     '<button class="btn sm gh" data-a="foldall" data-v="'+(foldedN>=allKeys.length&&allKeys.length?"open":"close")+'">'+
-       (foldedN>=allKeys.length&&allKeys.length?"모두 펼치기":"모두 접기")+
-       (foldedN&&foldedN<allKeys.length?' ('+foldedN+'개 접힘)':'')+'</button>'+
-     '<span class="sp"></span><span>이름을 누르면 그 강사 화면으로</span></div>';
+  h+='<div class="card"><div class="chead"><b>오늘 수업 '+T.today+'명</b><span>강사별 · 시간순 · 카드를 누르면 오른쪽에 메모 칸</span>'+
+     '<span class="sp"></span><span>강사 이름을 누르면 그 강사 화면으로</span></div>';
   if(!rows.length)h+='<div class="empty">강사를 먼저 추가해주세요.</div>';
   else{
     const cols=rows.concat(extra).filter(r=>r.cards.length);
@@ -2489,7 +2622,7 @@ function viewTeam(){
     h+='<div class="cols" style="--n:'+Math.max(3,cols.length)+'">';
     cols.forEach(r=>{
       const sc=staffColor(r.s.name);
-      const st=sc?' style="border-left:3px solid '+sc.b+';background:'+sc.bg+'"':'';
+      const st=sc?' style="--c:'+sc.b+'"':'';
       const tc=teacherTodayCount(r.s.name), mc=teacherMonthCount(r.s.name);
       const od=openDaysOf(); const avg=od?(mc/od).toFixed(1):null;
       h+='<div class="col"><div class="colh"'+st+'>'+
@@ -2498,7 +2631,7 @@ function viewTeam(){
         '<span>'+r.cards.length+'명'+(r.n!==null?' · 책임 '+r.n:'')+'</span>'+
         '<span style="display:block;margin-top:2px">오늘 '+tc+'회'+(avg!==null?' · 하루평균 '+avg+'회':'')+'</span></div>';
       { const n=nowMin(); let lined=false;
-        r.cards.forEach(x=>{ if(!lined&&x.time&&toMin(x.time)>n){ h+=nowLine(); lined=true; } h+=classCard(x,up); });
+        r.cards.forEach(x=>{ if(!lined&&x.time&&toMin(x.time)>n){ h+=nowLine(); lined=true; } h+=lessonCard(x,today,r.s.name,up); });
         if(!lined&&r.cards.some(x=>x.time))h+=nowLine(); }
       h+='</div>';
     });
@@ -2554,12 +2687,9 @@ function viewHistory(day){
   const list=me?all.filter(x=>normName(x.teacher)===normName(me.name)):all;
   if(!list.length)return '<div class="card"><div class="empty">이 날은 잡힌 수업이 없어요.</div></div>';
   if(me){
-    const nf=list.filter(x=>isFolded(x,day)).length, allF=nf>=list.length;
-    let h='<div class="card"><div class="chead"><b>'+day+' 수업</b><span>'+list.length+'명 · 시간순</span><span class="sp"></span>'+
-      '<button class="btn sm gh" data-a="foldall" data-v="'+(allF?"open":"close")+'">'+(allF?"모두 펼치기":"모두 접기")+
-      (nf&&!allF?' ('+nf+'개 접힘)':'')+'</button></div>';
-    list.forEach(x=>{h+=histRow(x,day);});
-    return h+'</div>';
+    let h='<div class="card"><div class="chead"><b>'+day+' 수업</b><span>'+list.length+'명 · 시간순 · 카드를 누르면 오른쪽에 메모 칸</span></div><div class="lplist">';
+    list.forEach(x=>{h+=lessonCard(x,day,me.name,null);});
+    return h+'</div></div>';
   }
   const byName={}; S.staff.forEach(st=>byName[normName(st.name)]=st.id);
   const groups={};
@@ -2567,15 +2697,13 @@ function viewHistory(day){
     const k=byName[normName(x.teacher)]||("t:"+normName(x.teacher||"미상"));
     (groups[k]=groups[k]||{name:x.teacher||"미상",cards:[]}).cards.push(x);
   });
-  const nf=list.filter(x=>isFolded(x,day)).length, allF=nf>=list.length;
-  let h='<div class="card"><div class="chead"><b>'+day+' 수업</b><span>'+list.length+'명 · 강사별</span><span class="sp"></span>'+
-    '<button class="btn sm gh" data-a="foldall" data-v="'+(allF?"open":"close")+'">'+(allF?"모두 펼치기":"모두 접기")+
-      (nf&&!allF?' ('+nf+'개 접힘)':'')+'</button></div><div class="cols" style="--n:'+Math.max(3,Object.keys(groups).length)+'">';
+  let h='<div class="card"><div class="chead"><b>'+day+' 수업</b><span>'+list.length+'명 · 강사별 · 카드를 누르면 오른쪽에 메모 칸</span></div>'+
+    '<div class="cols" style="--n:'+Math.max(3,Object.keys(groups).length)+'">';
   Object.values(groups).forEach(g=>{
     const sc=staffColor(g.name);
-    const st=sc?' style="border-left:3px solid '+sc.b+';background:'+sc.bg+'"':'';
+    const st=sc?' style="--c:'+sc.b+'"':'';
     h+='<div class="col"><div class="colh"'+st+'><button>'+esc(g.name)+'</button><span>'+g.cards.length+'명</span></div>';
-    g.cards.forEach(x=>{h+=histCard(x,g.name,day);});
+    g.cards.forEach(x=>{h+=lessonCard(x,day,g.name,null);});
     h+='</div>';
   });
   return h+'</div></div>';
@@ -2750,11 +2878,11 @@ function bcSummary(day){
   const now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), isToday=day===TODAY();
   const miss=[]; let wait=0;
   list.forEach(g=>g.items.forEach(it=>{ if(it.today.length)return;
-    if(isToday&&bcEndMin(it.x)>nowMin)wait++; else miss.push(it.x.m); }));
+    if(isToday&&bcEndMin(it.x)>nowMin)wait++; else miss.push(it.x); }));
   return '<div class="bcrow"><b>빌드업 점검</b>'+
     '<span class="bcn">'+dl+' 재등록대상자 '+total+'명 중 <b class="'+(done<total?"bbad":"bok")+'">'+done+'명</b> 적음</span>'+
     (me?'':list.map(g=>'<span class="bcg">'+esc(g.name)+' <b class="'+(g.done<g.items.length?"bbad":"bok")+'">'+g.done+'/'+g.items.length+'</b></span>').join(''))+
-    (miss.length?'<span class="bcm">안 적음 '+miss.slice(0,8).map(m=>'<button data-a="open" data-v="'+m.id+'">'+esc(m.name)+'</button>').join('')+
+    (miss.length?'<span class="bcm">안 적음 '+miss.slice(0,8).map(x=>'<button data-a="lpopen" data-v="'+esc(cardKey(x))+'" data-day="'+day+'">'+esc(x.m.name)+'</button>').join('')+
       (miss.length>8?' 외 '+(miss.length-8)+'명':'')+'</span>':'')+
     (wait?'<span class="bcw">수업 전 '+wait+'명</span>':'')+
     '<span class="sp" style="flex:1"></span><button class="btn sm gh" data-a="bcfold">'+(S.bcOpen?"접기":"펼쳐서 보기")+'</button></div>';
@@ -2775,7 +2903,7 @@ function buildCheckHtml(day){
   h+='<div class="cols" style="--n:'+Math.max(3,list.length)+'">';
   list.forEach(g=>{
     const sc=staffColor(g.name);
-    const st=sc?' style="border-left:3px solid '+sc.b+';background:'+sc.bg+'"':'';
+    const st=sc?' style="--c:'+sc.b+'"':'';
     h+='<div class="col"><div class="colh"'+st+'>'+
       (g.id?'<button data-a="me" data-v="'+g.id+'">'+esc(g.name)+'</button>':'<button>'+esc(g.name)+'</button>')+
       '<span class="'+(g.done<g.items.length?"bbad":"bok")+'">'+g.done+'/'+g.items.length+' 적음</span></div>';
@@ -2942,20 +3070,17 @@ function viewMine(){
   h+=buildCheckHtml(today);
 
   h+='<div class="mine2col"><div>';
-  const nfM=list.filter(x=>isFolded(x,today)).length, allM=list.length&&nfM>=list.length;
-  h+='<div class="card"><div class="chead"><b>오늘 수업</b><span>'+list.length+'명 · 시간순</span>'+
-     '<span class="sp"></span>'+(list.length?'<button class="btn sm gh" data-a="foldall" data-v="'+(allM?"open":"close")+'">'+(allM?"모두 펼치기":"모두 접기")+
-       (nfM&&!allM?' ('+nfM+'개 접힘)':'')+'</button>':'')+'</div>';
+  h+='<div class="card"><div class="chead"><b>오늘 수업</b><span>'+list.length+'명 · 시간순 · 카드를 누르면 오른쪽에 메모 칸</span></div>';
   if(!anyBooking())h+='<div class="empty">예약 내역(또는 수업목록)을 <b>앞날까지</b> 뽑아서 올리면 여기에 오늘 명단이 나옵니다.<br>내보내기 종료일을 한 달 뒤로 잡아주세요.</div>';
   else if(!list.length)h+='<div class="empty">오늘은 잡힌 수업이 없어요.</div>';
   else{
     const n=nowMin(); let lined=false;
-    list.forEach(x=>{ const hit=up[x.m.id];
+    h+='<div class="lplist">';
+    list.forEach(x=>{
       if(!lined&&x.time&&toMin(x.time)>n){ h+=nowLine(); lined=true; }
-      h+=rowHtml(x.m,{time:x.time,end:x.end,slots:x.slots,usedUp:!!hit,usedDone:!!(hit&&hit.done),
-      foldX:x,foldDay:today,memoN:memos(x.m).filter(z=>z.d===today).length,
-      mark:needTalk(x.m)?"talk":null,hideStaff:true,showPasses:true,endingPass:hit?hit.pass:null}); });
+      h+=lessonCard(x,today,me?me.name:"",up); });
     if(!lined&&list.some(x=>x.time))h+=nowLine();
+    h+='</div>';
   }
   S._apSig=apSig(today);
   h+='</div></div><div class="mineSide">';
@@ -2973,6 +3098,164 @@ function viewMine(){
   return h+'</div>';
 }
 
+/* ===================== 수업 메모 — 요약 카드 + 오른쪽 메모 패널 (v150) =====================
+   카드는 요약만 보여주고(시간·이름·상태·수강권), 누르면 오른쪽 패널에서 메모를 쓴다.
+   패널은 화면을 가리지 않고(넓은 화면은 보드를 왼쪽으로 밀어냄) 다른 카드를 누르면 내용만 바뀐다.
+   회원 상세는 패널 안 [회원 상세] 버튼으로 연다 — 닫으면 패널로 돌아온다. */
+const LP={key:null,day:null,more:false,draft:{}};
+const LP_W=["일","월","화","수","목","금","토"];
+
+/* 시간 칸: 시작은 크게, 끝은 아래 작게 */
+function timeBlock(x){
+  const t=x.time||""; if(!t)return "–";
+  return esc(t)+'<i>'+esc(minTo(toMin(t)+blockMinOf(x)))+'</i>';
+}
+/* 요약 카드 — 수업 메모 화면(파트장·강사·지난 날) 공통 */
+function lessonCard(x,day,teacherName,up){
+  const m=x.m, isToday=day===TODAY(), k=cardKey(x);
+  const owner=staffName(m), same=owner&&normName(owner)===normName(x.teacher||teacherName||"");
+  const hit=up&&up[m.id];
+  const o={slots:x.slots,usedUp:!!hit,usedDone:!!(hit&&hit.done),hideStaff:true};
+  const ap=isToday?autoPhases(day)[k]:null;
+  const memoN=memos(m).filter(z=>z.d===day).length;
+  const tone=isToday?toneOf(m,o):(regTargetAsOf(m,day)?"r":"");
+  const sel=LP.key===k&&LP.day===day;
+  return '<div class="mini lpc '+tone+(ap?" auto "+ap.ph:"")+(sel?" sel":"")+'" data-a="lpopen" data-v="'+esc(k)+'" data-day="'+day+'"'+
+      ' data-ck="'+esc(day+"|"+k)+'"'+(ap?' data-auto="'+ap.ph+'"':'')+' title="눌러서 메모 쓰기">'+
+    '<div class="t"><b>'+timeBlock(x)+'</b>'+
+      (owner?'<em class="own'+(same?" me":"")+'">책임 '+esc(owner)+'</em>':'<em class="own no">책임자 없음</em>')+'</div>'+
+    '<div class="n"><span class="nm">'+esc(m.name)+'</span>'+
+      (isToday?tagsOf(m,o)+buildTag(x,day):histTags(m,day,true))+
+      (x.clash?'<span class="tag r" title="같은 선생님 같은 시간에 다른 회원이 있어요 — 수업목록을 다시 올려보세요">시간 겹침</span>':'')+
+      (memoN?'<span class="tag g">메모 ✓</span>':'')+'</div>'+
+    '<div class="sum">'+(isToday?passLines(m,hit?hit.pass:null,day):histPassLines(m,day))+'</div>'+
+  '</div>';
+}
+
+function lpFind(){
+  if(!LP.key||!LP.day)return null;
+  return dayList(LP.day).find(y=>cardKey(y)===LP.key)||null;
+}
+function lpDayText(day){
+  const d=parseD(day); if(!d)return day;
+  return (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+LP_W[d.getDay()]+")";
+}
+function lpOpen(k,day){
+  LP.key=k; LP.day=day||S.viewDay||TODAY(); LP.more=false;
+  document.querySelectorAll("#main .lpc.sel").forEach(e=>e.classList.remove("sel"));
+  document.querySelectorAll("#main .lpc").forEach(e=>{ if(e.dataset.v===k&&e.dataset.day===LP.day)e.classList.add("sel"); });
+  paintLesson(true);
+}
+function lpClose(){
+  LP.key=null; LP.day=null; LP.more=false;
+  document.querySelectorAll("#main .lpc.sel").forEach(e=>e.classList.remove("sel"));
+  paintLesson();
+}
+function lpEl(){
+  let el=$("lp");
+  if(!el){ el=document.createElement("aside"); el.className="lpanel"; el.id="lp"; document.body.appendChild(el); }
+  return el;
+}
+function lpDraftKey(t){ return (t.dataset.v||"")+"|"+(t.dataset.day||"")+"|"+(t.dataset.kind||""); }
+
+/* 패널 다시 그리기 — 쓰던 칸·커서·스크롤 위치를 그대로 둔다 */
+function paintLesson(focusNew){
+  const el=lpEl();
+  const x=(S.tab==="today"&&!S.q.trim()&&LP.day===(S.viewDay||TODAY()))?lpFind():null;
+  if(!x){
+    if(LP.key){ LP.key=null; LP.day=null; }
+    el.classList.remove("on"); el.innerHTML=""; document.body.classList.remove("lpon"); return;
+  }
+  const ae=document.activeElement, inLp=ae&&ae.closest&&ae.closest("#lp");
+  const fk=inLp&&ae.dataset&&ae.dataset.a==="memo"?ae.dataset.kind:null;
+  const ss=fk?ae.selectionStart:0, se=fk?ae.selectionEnd:0;
+  const body=el.querySelector(".lpbody"), st=body?body.scrollTop:0, sameCard=el.dataset.k===LP.day+"|"+LP.key;
+  el.innerHTML=lessonPanelHtml(x,LP.day);
+  el.dataset.k=LP.day+"|"+LP.key;
+  el.classList.add("on"); document.body.classList.add("lpon");
+  el.querySelectorAll("textarea[data-a=memo]").forEach(t=>{ const v=LP.draft[lpDraftKey(t)]; if(v)t.value=v; growMemo(t); });
+  growAll(el);
+  const nb=el.querySelector(".lpbody"); if(nb&&sameCard)nb.scrollTop=st;
+  if(fk){ const ta=el.querySelector('textarea[data-a=memo][data-kind="'+fk+'"]'); if(ta){ ta.focus(); try{ ta.setSelectionRange(Math.min(ss,ta.value.length),Math.min(se,ta.value.length)); }catch(e){} } }
+  else if(focusNew&&!S.ro&&innerWidth>1100){ const ta=el.querySelector('textarea[data-a=memo]'); if(ta)ta.focus({preventScroll:true}); }
+}
+
+function lessonPanelHtml(x,day){
+  const m=x.m, isToday=day===TODAY(), k=cardKey(x), teacher=x.teacher||"";
+  const up={}; if(isToday)usedUp(day).forEach(y=>up[y.m.id]=y);
+  const hit=up[m.id], o={slots:x.slots,usedUp:!!hit,usedDone:!!(hit&&hit.done),hideStaff:true};
+  const owner=staffName(m), same=owner&&normName(owner)===normName(teacher);
+  /* 같은 선생님의 그날 수업 — 이전/다음으로 넘긴다 */
+  const lane=dayList(day).filter(y=>normName(y.teacher||"")===normName(teacher));
+  const at=lane.findIndex(y=>cardKey(y)===k), pv=at>0?lane[at-1]:null, nx=at>=0&&at<lane.length-1?lane[at+1]:null;
+  const ns=memos(m);
+  let h='<div class="lph"><div class="lpt"><span>'+esc(lpDayText(day))+' · '+timeRange(x)+(teacher?' · '+esc(teacher):'')+'</span><span class="sp"></span>'+
+      '<button class="btn sm" data-a="lpdetail" data-v="'+m.id+'">회원 상세</button>'+
+      '<button class="lpx" data-a="lpclose" title="닫기 (Esc)">✕</button></div>'+
+    '<div class="lpn"><b>'+esc(m.name)+'</b>'+(isToday?tagsOf(m,o)+buildTag(x,day):histTags(m,day,true))+'</div>'+
+    (!same?'<div class="lpown'+(owner?'':' no')+'">'+(owner?'책임 '+esc(owner):'책임자 없음')+'</div>':'')+
+    '<div class="lpp">'+(isToday?passLines(m,hit?hit.pass:null,day):histPassLines(m,day))+'</div>';
+  if(isToday&&!S.ro){
+    const talk=needTalk(m), done=talk&&doneMark(m,"talk");
+    h+='<div class="lpact">'+
+      (talk?'<button class="abtn'+(done?" on":"")+'" data-a="mark" data-v="'+m.id+'" data-k="talk">'+(done?"✓ ":"")+'얘기함</button>':'')+
+      '<button class="abtn navy" data-a="reg" data-v="'+m.id+'">재등록</button>'+
+      '<button class="abtn" data-a="lost" data-v="'+m.id+'">이탈</button></div>';
+  }
+  h+='</div><div class="lpbody">';
+  /* 해결하고 싶은 것 — 회원 상세에 적힌 순서대로 앞의 3개 */
+  const goals=(Array.isArray(m.prio)?m.prio:[]).filter(p=>!p.done&&String(p.t||"").trim()).slice(0,3);
+  if(goals.length)h+='<div class="lpsec"><div class="lpl">해결하고 싶은 것</div><ol class="lpgoal">'+
+    goals.map((g,i)=>'<li><i>'+(i+1)+'</i><span>'+esc(g.t)+'</span></li>').join('')+'</ol></div>';
+  /* 그날 메모 */
+  const dayMemos=ns.map((z,i)=>({z,i})).filter(o2=>o2.z.d===day);
+  const lab=isToday?"오늘 메모":esc(fmtMD(day))+" 메모";
+  h+='<div class="lpsec lpin"><div class="lpl">'+lab+'<span>'+
+      (day>TODAY()?'메모는 그날부터 적어요':S.ro?'보기 전용':(isToday?'':'그날 날짜로 저장돼요 · ')+'엔터로 저장 · 줄바꿈은 Shift+엔터')+'</span></div>'+
+    (dayMemos.length?'<div class="lpdone">'+dayMemos.map(o2=>memoMineLine(m,o2.z,o2.i,false)).join('')+'</div>':'');
+  if(!S.ro&&day<=TODAY()){
+    const ta=(kind,lab2,ph)=>'<label>'+lab2+'</label><textarea class="memo lpmemo" rows="2" data-a="memo" data-v="'+m.id+'" data-kind="'+kind+'"'+
+      ' data-teacher="'+esc(teacher)+'" data-day="'+day+'" placeholder="'+ph+'"></textarea>';
+    h+=ta("body","몸상태","오늘 몸 상태, 달라진 점")+ta("build","빌드업","다음 수업에 이어갈 것, 숙제, 재등록 얘기");
+  }
+  h+='</div>';
+  /* 지난 메모 — 최근 8개(더 보기 30개). 더 오래된 건 회원 상세에서 */
+  const past=ns.map((z,i)=>({z,i})).filter(o2=>String(o2.z.d||"")<day&&String(o2.z.t||"").trim());
+  const cut=LP.more?30:8;
+  h+='<div class="lpsec"><div class="lpl">지난 메모<span>'+past.length+'개</span></div>';
+  if(!past.length)h+='<div class="lpnone">지난 메모가 없어요.</div>';
+  else{
+    h+='<div class="lplog">'+past.slice(0,cut).map(o2=>memoMineLine(m,o2.z,o2.i,true)).join('')+'</div>';
+    if(past.length>8&&!LP.more)h+='<button class="lpmore" data-a="lpmore">'+(Math.min(past.length,30)-8)+'개 더 보기 ▾</button>';
+    else if(past.length>cut)h+='<button class="lpmore" data-a="lpdetail" data-v="'+m.id+'">더 오래된 메모 '+(past.length-cut)+'개는 회원 상세에서</button>';
+    else if(LP.more)h+='<button class="lpmore" data-a="lpmore">접기 ▴</button>';
+  }
+  h+='</div></div>';
+  /* 이전 · 다음 수업 */
+  const nav=(y,dir)=>y?'<button data-a="lpgo" data-v="'+esc(cardKey(y))+'" data-day="'+day+'"><span>'+(dir<0?"↑ 이전 수업":"다음 수업 ↓")+'</span>'+
+    '<b>'+esc(y.time||"")+' '+esc(y.m.name)+'</b></button>':'<button disabled><span>'+(dir<0?"↑ 이전 수업":"다음 수업 ↓")+'</span><b>없음</b></button>';
+  h+='<div class="lpf">'+nav(pv,-1)+nav(nx,1)+'</div>';
+  return h;
+}
+
+/* 누르는 곳 — 29_누르는곳의 클릭 처리에서 'lp'로 시작하는 동작을 여기로 보낸다 */
+function lpAction(a,v,t){
+  if(a==="lpopen"){ if(LP.key===v&&LP.day===t.dataset.day)lpClose(); else lpOpen(v,t.dataset.day); return true; }
+  if(a==="lpgo"){ lpOpen(v,t.dataset.day);
+    const c=[...document.querySelectorAll("#main .lpc")].find(e=>e.dataset.v===v&&e.dataset.day===t.dataset.day);
+    if(c){ const r=c.getBoundingClientRect(), hd=(document.querySelector("header")||{}).offsetHeight||0;
+      if(r.top<hd||r.bottom>innerHeight)window.scrollBy({top:r.top-hd-80,behavior:"smooth"}); }
+    return true; }
+  if(a==="lpclose"){ lpClose(); return true; }
+  if(a==="lpmore"){ LP.more=!LP.more; paintLesson(); return true; }
+  if(a==="lpdetail"){ openDrawer(v); return true; }
+  return false;
+}
+/* 쓰던 글 — 다른 회원으로 바꾸거나 화면을 다시 그려도 남겨둔다 */
+document.addEventListener("input",e=>{
+  const t=e.target; if(!t||!t.dataset||t.dataset.a!=="memo"||!t.closest||!t.closest("#lp"))return;
+  const k=lpDraftKey(t); if(t.value)LP.draft[k]=t.value; else delete LP.draft[k];
+});
 /* ── 회원 ── */
 const FILTERS=[["all","전체"],["suggest","책임자 추천"],["gone","잊혀진 회원"],["expire","만료·소진위험"],["trash","휴지통"]];
 /* v141에서 뺀 페이지 — 저장된 화면이 이 중 하나면 '전체'로 연다 */
@@ -3093,7 +3376,7 @@ function viewBuildList(){
   h+='<div class="cols" style="--n:'+Math.max(3,order.length)+'">';
   order.forEach(k=>{
     const g=groups[k], sc=staffColor(g.name);
-    const st=sc?' style="border-left:3px solid '+sc.b+';background:'+sc.bg+'"':'';
+    const st=sc?' style="--c:'+sc.b+'"':'';
     h+='<div class="col"><div class="colh"'+st+'><button>'+esc(g.name)+'</button>'+
        '<span>'+g.items.length+'건</span></div>';
     g.items.forEach(x=>{
@@ -6305,6 +6588,7 @@ document.addEventListener("click",e=>{
   if(a.indexOf("tt")===0&&ttAction(a,v,t))return;
   if(a.indexOf("fc")===0&&fcAction(a,v,t))return;
   if(a.indexOf("db")===0&&dbAction(a,v,t))return;
+  if(a.indexOf("lp")===0&&lpAction(a,v,t))return;   /* v150 수업 메모 패널 */
   if(a==="mgv"){ S.mgView=v; render(); try{ window.scrollTo(0,0); }catch(e){} return; }
   if(S.ro&&RO_OK.indexOf(a)<0){ toast("보기 전용이에요."); return; }
   if(a==="undo"){ doUndo(); return; }
@@ -6767,9 +7051,12 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(t&&t.dataset&&t.dataset.a==="memo"&&e.key==="Enter"){
+    if(e.shiftKey)return;                                   /* v150: Shift+엔터는 줄바꿈 */
+    if(e.isComposing||e.keyCode===229)return;               /* 한글 조합 중 엔터는 글자 확정만 — 다음 엔터에 저장 */
+    e.preventDefault();
     const m=byId(S.members,t.dataset.v); if(!m)return;
     if(!S.ro)pushUndo((t.dataset.kind==="build"?"빌드업":"몸상태")+" 메모 · "+m.name);
-    if(addMemo(m,t.value,t.dataset.kind,t.dataset.teacher||null,t.dataset.day||null)){ logAct((t.dataset.kind==="build"?"빌드업":"몸상태")+" 메모",m.name); t.value=""; save(); render(); toast("메모를 남겼어요."); }
+    if(addMemo(m,t.value,t.dataset.kind,t.dataset.teacher||null,t.dataset.day||null)){ delete LP.draft[lpDraftKey(t)]; logAct((t.dataset.kind==="build"?"빌드업":"몸상태")+" 메모",m.name); t.value=""; save(); render(); toast("메모를 남겼어요."); }
     return;
   }
   if(t&&t.dataset&&t.dataset.a==="nameedit"){
@@ -6805,7 +7092,7 @@ document.addEventListener("keydown",e=>{
     if(tg!=="INPUT"&&tg!=="TEXTAREA"&&tg!=="SELECT"){ docMove(e.key==="ArrowLeft"?-1:1); e.preventDefault(); return; }
   }
   if(e.key==="Escape"&&S.openId&&docNarrow()&&$("docpane").classList.contains("on")){ docAction("docback"); return; }
-  if(e.key==="Escape"){ closePop(); closeDrawer(); }
+  if(e.key==="Escape"){ if(LP.key&&!S.openId&&!$("pop").classList.contains("on")){ lpClose(); return; } closePop(); closeDrawer(); }
 });
 $("q").addEventListener("input",e=>{ S.q=e.target.value; S.moreSearch=false; render(); });
 document.addEventListener("input",e=>{
@@ -8745,7 +9032,7 @@ function syRebuildSoon(){
   SYNC.rebuildTimer=setTimeout(()=>{
     /* 화면 안에서 글을 쓰는 중이면(메모 칸 등) 다 쓸 때까지 기다린다 — 다 쓰고 칸을 벗어나면 바로 반영 */
     const a=document.activeElement;
-    const typing=a&&a.closest&&a.closest("#main,#drawer,#docpane,#pop")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|search|tel|number|)$/.test(a.type||"")))&&String(a.value||"").length>0;
+    const typing=a&&a.closest&&a.closest("#main,#drawer,#docpane,#pop,#lp")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|search|tel|number|)$/.test(a.type||"")))&&String(a.value||"").length>0;
     if(typing||S.editMemo||(typeof TD!=="undefined"&&TD)){ SYNC.waitRebuild=true; return; }
     SYNC.waitRebuild=false;
     syFlush();
