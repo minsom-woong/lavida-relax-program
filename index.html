@@ -1139,7 +1139,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v155 · 12/15 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v156 · 12/15 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -2672,19 +2672,19 @@ function viewTeam(){
   h+='</tbody></table></div></div>';
   return h+'</div>';
 }
-/* v151: 강사 열 머리 둘째 줄 — 이번 달 총 수업 수 · 이번 달 예상 인센티브 (모두에게 보임)
+/* v151: 강사 열 머리 둘째 줄 — 이번 달 총 수업 수 · 이번 달 실현 인센티브 (v156, 모두에게 보임)
    수업 수는 예약 내역(수업 집계)이 있으면 그 기준, 없으면 회원 엑셀 출석(어제까지) 기준 */
 function colMonthStat(s){
   const ym=TODAY().slice(0,7), lab=(+ym.slice(5))+"월";
   let n=0, inc=null, tip="", why="";
   if((S.lessons||{})[ym]){
     const M=lesMonth(ym), b=M.by[normName(s.name)];
-    n=b?b.n:0; tip=(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준";
+    n=b?b.n:0; tip=(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준 · 실현 인센 = 어제까지 한 수업의 인센티브(세전)";
     if(!s.id||ym<PAY_START)why="";
-    else if(b){ const p=payCalc(ym,s.id,b.amt,M.elapsed?b.est:b.floor); inc=M.elapsed?lesR10k(p.totalE):p.total; }
+    else if(b){ const p=payCalc(ym,s.id,b.amt,M.elapsed?b.est:b.floor); inc=p.total; }   /* v156: 예상 대신 실현 — 어제까지 한 수업으로 이미 생긴 인센티브 */
     else inc=0;
   }else{ n=teacherMonthCount(s.name); tip="회원 엑셀 출석 기준 · 어제까지"; why="예약 내역을 올리면 보여요"; }
-  return '<span class="cms" style="display:block;margin-top:2px" title="'+esc(tip)+'">'+lab+' 수업 '+n+'회 · 예상 인센 '+
+  return '<span class="cms" style="display:block;margin-top:2px" title="'+esc(tip)+'">'+lab+' 수업 '+n+'회 · 실현 인센 '+
     (inc!=null?'<b>'+lesWon(inc)+'</b>':'<i title="'+esc(why)+'">–</i>')+'</span>';
 }
 /* 날짜 이동 바 — 오늘이 아니면 '오늘로' 버튼과 안내를 더 보여준다 */
@@ -2703,7 +2703,7 @@ function dateNav(day,opt){
     '<input id="workdays" type="number" min="1" max="31" value="'+(S.workDays||"")+'" placeholder="'+openDaysAuto(ymOf(new Date()))+'" '+(S.ro?'disabled ':'')+'>'+
     '<i>'+(S.workDays?'직접 넣은 값':'비우면 자동 '+openDaysAuto(ymOf(new Date()))+'일')+'</i></span>';
   h+='</div>';
-  if(day<=TODAY()&&S.members.length)h+=bcSummary(day);
+  /* v156: 빌드업 점검 줄은 뺐다 — 샘들에게 부담. 점검 숫자는 파트장 표(관리 상태·현황)에만 남김 */
   return h+'</div>';
 }
 /* 오늘이 아닌 날짜의 시간표 — 상태 태그 없이 그날 수업만 간단히 */
@@ -2915,6 +2915,7 @@ function bcSummary(day){
 }
 /* 펼쳤을 때만 카드로 — 기본은 접힘 */
 function buildCheckHtml(day){
+  return "";   /* v156: 빌드업 점검 펼침도 뺌 */
   if(!S.bcOpen||day>TODAY()||!S.members.length)return "";
   const bc=buildCheck(day), me=S.me?byId(S.staff,S.me):null;
   const list=me?bc.list.filter(g=>g.id===me.id):bc.list;
@@ -3038,6 +3039,7 @@ function memoMissTag(x,day,fold,memoN){
 function dayMemoUsed(day){ return cache("dmu",day,()=>S.members.some(m=>memos(m).some(z=>z.d===day))); }
 /* 오늘 빌드업 점검 대상이면 상태 태그 — 수업 전/적음/끝났는데 없음 */
 function buildTag(x,day){
+  return "";   /* v156: 카드의 '빌드업 대상/없음/✓' 태그도 뺌 (빌드업 점검과 한 세트) */
   if(day!==TODAY())return "";
   const it=buildCheck(day).list.reduce((f,g)=>f||g.items.find(o=>o.x.m===x.m),null);
   if(!it)return "";
