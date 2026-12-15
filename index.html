@@ -1049,12 +1049,14 @@
   .lpc .sum .passes{margin:0}
   .lpc .sum .passline,.lpc .sum .pl{font-size:12px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lpc .sum .passline b,.lpc .sum .pl b{font-weight:600;color:var(--ink)}
-  .lpc.r{background:var(--sf);box-shadow:inset 2px 0 0 #e58b80}
+  .lpc.r{background:#fdeceb;box-shadow:inset 2px 0 0 #e58b80}   /* v153: 재등록 대상자는 카드 전체를 연한 빨강 */
+  .lpc.r:hover{background:#fbe2e0}
   .lpc.g{background:var(--sf)}
   .lpc.auto{box-shadow:inset 2px 0 0 var(--navy2)}
   .lpc.auto.now{box-shadow:inset 2px 0 0 var(--green)}
   .lpc.auto.after{box-shadow:inset 2px 0 0 #d99a55}
   .lpc.sel,.lpc.sel:hover{background:#f1f5fb;box-shadow:inset 3px 0 0 var(--navy)!important}
+  .lpc.r.sel,.lpc.r.sel:hover{background:#f9dcd9}
   .lplist{display:flex;flex-direction:column}
   .lplist .lpc:last-child{border-bottom:0}
 
@@ -1137,7 +1139,7 @@
 <div class="page">
 <header>
   <div class="hbar">
-    <div class="brand"><b>릴렉싱 데스크</b><span>v153 · 12/15 만듦</span></div>
+    <div class="brand"><b>릴렉싱 데스크</b><span>v155 · 12/15 만듦</span></div>
     <div class="seg" id="who"></div>
     <div class="hright">
       <div class="srch"><i></i><input id="q" placeholder="회원 이름 검색" autocomplete="off"></div>
@@ -2679,7 +2681,6 @@ function colMonthStat(s){
     const M=lesMonth(ym), b=M.by[normName(s.name)];
     n=b?b.n:0; tip=(M.lastDay?fmtMD(M.lastDay)+"까지 ":"")+"예약 내역 기준";
     if(!s.id||ym<PAY_START)why="";
-    else if(!payGet(ym,s.id))why="결제 합계를 넣으면 보여요 (관리 › 수업 인센티브)";
     else if(b){ const p=payCalc(ym,s.id,b.amt,M.elapsed?b.est:b.floor); inc=M.elapsed?lesR10k(p.totalE):p.total; }
     else inc=0;
   }else{ n=teacherMonthCount(s.name); tip="회원 엑셀 출석 기준 · 어제까지"; why="예약 내역을 올리면 보여요"; }
@@ -5259,7 +5260,7 @@ function payRank(sid,ym){
 /* 강사 한 명·한 달 — gross: 어제까지 수업료, grossE: 월말 예상 수업료 */
 function payCalc(ym,sid,gross,grossE){
   const v=payGet(ym,sid)||{}, rk=payRank(sid,ym);
-  const has=v.paid!=null&&v.paid!=="";
+  const has=true;   /* v155: 결제 합계가 비어 있으면 0원으로 계산 (F등급부터) */
   const paid=+v.paid||0, refund=+v.refund||0, sales=payNet(paid-refund);
   const tier=payTier(sales), rate=(+tier[rk]||0)/100, nx=payNext(sales);
   const real=payNet(gross), inc=Math.ceil(real*rate-1e-9);
@@ -5279,7 +5280,6 @@ const payDue=ym=>{ let y=+ym.slice(0,4), m=+ym.slice(5,7)+1; if(m>12){ m=1; y++;
 function payMineHtml(ym,me,b,M){
   if(!me||me.id!==payMeId()||ym<PAY_START)return "";
   const c=payCfg(); if(!(payAdmin()||c.show))return "";
-  if(!payGet(ym,me.id))return "";
   const p=payCalc(ym,me.id,b.amt,M&&M.elapsed?b.est:b.floor);
   return '<span class="paymine">수업 인센티브(세전) <b>'+lesWon(p.total)+'</b>'+(M&&M.elapsed?' · 지금 속도면 약 '+lesWon(lesR10k(p.totalE)):'')+
     ' · '+esc(p.tier.g)+'등급 '+p.pct+'%'+(p.up?' · 다음 등급까지 가매출 '+lesWon(Math.max(0,p.up.need)):'')+'</span>';
@@ -5296,7 +5296,7 @@ function payCardHtml(){
   /* 강사 본인 */
   if(!admin){
     const me=byId(S.staff,payMeId());
-    if(!c.show||!me||!payGet(ym,me.id))return "";
+    if(!c.show||!me)return "";
     const g=G.out[normName(me.name)]||{amt:0,est:0}, p=payCalc(ym,me.id,g.amt,g.est);
     return h+payOneHtml(p,G.cur,me.name)+'</div></div>';
   }
@@ -5312,14 +5312,14 @@ function payCardHtml(){
       tot.real+=p.real; tot.inc+=p.inc; tot.totalE+=p.totalE;
       const raw=payGet(ym,s.id)||{};
       return '<tr><td><b>'+esc(s.name)+'</b></td><td><select data-a="payrank" data-s="'+esc(s.id)+'">'+Object.keys(PAY_RANK).map(k=>'<option value="'+k+'"'+(p.rk===k?' selected':'')+'>'+PAY_RANK[k]+'</option>').join("")+'</select></td>'+
-        '<td>'+inp(s.id,"paid",raw.paid,"입력")+'</td><td>'+inp(s.id,"refund",raw.refund,"0")+'</td>'+
+        '<td>'+inp(s.id,"paid",(raw.paid==null||raw.paid==="")?0:raw.paid,"0")+'</td><td>'+inp(s.id,"refund",raw.refund,"0")+'</td>'+
         '<td>'+(p.has?'<b>'+lesWon(p.sales)+'</b><i>'+esc(p.tier.g)+'등급 · '+p.pct+'%</i>':'<em>결제 합계 필요</em>')+'</td>'+
         '<td><b>'+lesWon(p.real)+'</b><i>수업료 '+lesWon(g.amt)+'</i></td><td>'+(p.has?'<b>'+lesWon(p.inc)+'</b>':'<em>F 가정 '+lesWon(p.inc)+'</em>')+'</td>'+
         (G.cur?'<td><b>약 '+lesWon(lesR10k(p.totalE))+'</b></td><td>'+(p.up?esc(p.up.g)+'까지 가매출 '+lesWon(Math.max(0,p.up.need))+'<i>오르면 약 +'+lesWon(lesR10k(p.up.gain))+'</i>':'<em>최고 등급</em>')+'</td>':'')+'</tr>'; }).join("")+
     '</tbody><tfoot><tr><td>합계</td><td></td><td></td><td></td><td></td><td>'+lesWon(tot.real)+'</td><td>'+lesWon(tot.inc)+'</td>'+
     (G.cur?'<td>약 '+lesWon(lesR10k(tot.totalE))+'</td><td></td>':'')+'</tr></tfoot></table></div>';
   h+='<div class="paynote">가매출 = (결제 합계 − 환불)'+(c.vat?' ÷ 1.1':'')+(c.card?' × (1 − 카드수수료 '+c.card+'%)':'')+' · 실매출 = 수업료'+(c.vat?' ÷ 1.1':'')+(c.card?' × (1 − '+c.card+'%)':'')+
-    ' · 인센티브 = 실매출 × 요율 (원 미만 올림) · 결제 합계는 센터 프로그램 매출에서 그 샘이 판 수강권 합계를 넣으세요. '+
+    ' · 인센티브 = 실매출 × 요율 (원 미만 올림) · 결제 합계는 센터 프로그램 매출에서 그 샘이 판 수강권 합계를 넣으세요(안 넣으면 0원으로 계산 — 가장 낮은 F등급). '+
     '입력한 값은 서버에 저장돼 어느 기기에서나 같고, 변경 기록에 남아요. 10월까지는 급여 체계가 달라 11월부터만 계산합니다.</div>';
   /* 규칙 */
   h+='<div class="paycfg"><b>규칙</b> '+
@@ -5381,7 +5381,7 @@ function dbOne(sid){
     const M=lesMonth(cur), lb=M.by[key]||M.by[st.name]||null;
     /* 인센티브 */
     let pay=null; const pc=payCfg();
-    if(payGet(cur,sid)&&(payAdmin()||(pc.show&&sid===payMeId()))){ const p=payCalc(cur,sid,lb?lb.amt:0,lb?(M.elapsed?lb.est:lb.floor):0); pay=p; }
+    if(payAdmin()||(pc.show&&sid===payMeId())){ const p=payCalc(cur,sid,lb?lb.amt:0,lb?(M.elapsed?lb.est:lb.floor):0); pay=p; }
     /* 할 일 */
     const talk=own.filter(needTalk), forgot=own.filter(isForgotten);
     const vfm=vfMonths(), lastYm=vfm[vfm.length-1]||null;
